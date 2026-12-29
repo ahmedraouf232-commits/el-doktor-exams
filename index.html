@@ -2,368 +2,227 @@
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>بوابة ملزمة الدكتور — الاختبارات</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل الدخول — بوابة ملزمة الدكتور</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg-deep: #07142b;
-      --bg-mid: #102d5c;
-      --gold: #ffd166;
-      --gold-soft: #fff0b8;
-      --card-bg: rgba(11, 24, 52, 0.88);
-      --border: rgba(255, 209, 102, 0.35);
-      --text-muted: #cbd5e1;
-    }
-
     *, *::before, *::after { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      color: #fff;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(56, 152, 248, 0.25), transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(255, 209, 102, 0.14), transparent 42%),
-        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
-      padding: 24px 16px 64px;
+      margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
+      color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
+    .card {
+      width: 100%; max-width: 420px; background: rgba(11, 24, 52, 0.94);
+      border: 1.5px solid rgba(255, 209, 102, 0.4); border-radius: 22px;
+      padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(10, 26, 54, 0.82);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 18px;
-      margin-bottom: 22px;
+    h1 { margin: 0 0 6px; text-align: center; color: #ffd166; font-size: 1.5rem; }
+    .sub { text-align: center; color: #cbd5e1; font-size: 0.9rem; margin-bottom: 20px; }
+    .field { position: relative; margin-bottom: 13px; }
+    label { display: block; font-size: 0.85rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
+      width: 100%; padding: 11px 14px; border-radius: 12px; font-family: inherit;
+      border: 1.5px solid rgba(255,255,255,0.18); background: #07142b; color: #fff;
+      font-size: 0.95rem; outline: none; transition: border-color .2s;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    input:focus { border-color: #ffd166; }
+    input.ltr { direction: ltr; text-align: left; }
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-left: 44px; direction: ltr; text-align: left; }
+    .toggle-eye {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #ffd166; cursor: pointer; font-size: 1.15rem; padding: 4px;
     }
-
-    .brand-title {
-      margin: 0;
-      font-family: 'Tajawal', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--gold);
+    .signup-fields { display: none; border-top: 1px dashed rgba(255,209,102,0.3); padding-top: 12px; margin-top: 6px; }
+    .signup-fields.show { display: block; }
+    .remember {
+      display: flex; align-items: center; gap: 8px; margin: 10px 0 16px;
+      font-size: 0.88rem; color: #e2e8f0; cursor: pointer;
     }
-
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--gold-soft);
-      font-weight: 700;
+    .remember input { width: 17px; height: 17px; accent-color: #ffd166; cursor: pointer; }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #eab308, #f59e0b); color: #07142b;
+      font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; margin-bottom: 10px;
     }
-
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-gold, .btn-ghost, .btn-danger {
-      border-radius: 11px;
-      padding: 8px 14px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #eab308, #f59e0b);
-      color: #07142b;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.09);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: 26px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.5rem, 3vw, 2.15rem);
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .exam-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      aspect-ratio: 1 / 1;
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--border);
-      text-decoration: none;
-      color: #fff;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .exam-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--gold);
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .exam-media {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      object-fit: cover;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .exam-title {
-      margin: 12px 0 4px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .exam-desc {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .exam-cta {
-      margin-top: 12px;
-      display: inline-block;
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--gold-soft);
-    }
-
-    .gate-box {
-      max-width: 500px;
-      margin: 56px auto;
-      padding: 28px 24px;
-      border-radius: 22px;
-      background: #111827;
-      border: 1.5px solid rgba(255, 209, 102, 0.45);
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-    }
-
-    .gate-box h2 {
-      margin: 0 0 10px;
-      color: var(--gold);
-      font-size: 1.45rem;
-    }
-
-    .gate-box p {
-      margin: 0 0 18px;
-      color: var(--text-muted);
-      line-height: 1.7;
-      font-weight: 700;
-    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .links { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-top: 8px; }
+    .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+    .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; }
+    .msg.err { color: #fca5a5; }
+    .msg.ok { color: #86efac; }
   </style>
 </head>
 <body>
-  <div id="portalContent" style="display:none;">
-    <div class="container">
-      <header class="topbar">
-        <div class="brand">
-          <div>
-            <p class="brand-title">ملزمة الدكتور</p>
-            <span id="userEmailLabel" class="brand-sub">جاري التحقق...</span>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <a id="adminDashboardBtn" href="./dashboard.html" class="btn-gold" style="display:none;">لوحة الإدارة</a>
-          <button id="logoutBtn" type="button" class="btn-danger">تسجيل الخروج</button>
-        </div>
-      </header>
+  <div class="card">
+    <h1>بوابة ملزمة الدكتور</h1>
+    <div id="formTitle" class="sub">تسجيل الدخول للمنصة</div>
 
-      <section class="hero">
-        <h1>اختبارات التحول الرقمي</h1>
-        <p>اختر المادة للبدء في الاختبار التفاعلي</p>
-      </section>
-
-      <main class="grid">
-        <a class="exam-card" href="./WORD.html">
-          <img class="exam-media" src="./word.webp" alt="Word" />
-          <div>
-            <h2 class="exam-title">معالج النصوص Word</h2>
-            <p class="exam-desc">أسئلة وتطبيقات التنسيق والجداول والمستندات.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./EXCEL.html">
-          <img class="exam-media" src="./excel.webp" alt="Excel" />
-          <div>
-            <h2 class="exam-title">الجداول الحسابية Excel</h2>
-            <p class="exam-desc">الدوال والصيغ والمخططات والفرز والتصفية.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./POWER.html">
-          <img class="exam-media" src="./powerpoint.webp" alt="PowerPoint" />
-          <div>
-            <h2 class="exam-title">العروض التقديمية PowerPoint</h2>
-            <p class="exam-desc">تصميم الشرائح والانتقالات والوسائط.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./IT.html">
-          <img class="exam-media" src="./it.png" alt="IT" />
-          <div>
-            <h2 class="exam-title">أساسيات تكنولوجيا المعلومات IT</h2>
-            <p class="exam-desc">العتاد والشبكات والأنظمة والبرمجيات.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./MOBILE.html">
-          <img class="exam-media" src="./mobile.png" alt="Mobile" />
-          <div>
-            <h2 class="exam-title">تطبيقات الهاتف المحمول</h2>
-            <p class="exam-desc">إدارة الأجهزة والخدمات السحابية والأمان.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./SECURITY.html">
-          <img class="exam-media" src="./security.webp" alt="Security" />
-          <div>
-            <h2 class="exam-title">أمن المعلومات</h2>
-            <p class="exam-desc">حماية الحسابات والتشفير ومكافحة التهديدات.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-
-        <a class="exam-card" href="./WEB.html">
-          <img class="exam-media" src="./web.png" alt="Web" />
-          <div>
-            <h2 class="exam-title">الإنترنت والويب</h2>
-            <p class="exam-desc">المتصفحات والبريد والخدمات الرقمية.</p>
-            <span class="exam-cta">ابدأ الاختبار ←</span>
-          </div>
-        </a>
-      </main>
+    <div class="field">
+      <label for="email">البريد الإلكتروني (Gmail)</label>
+      <input id="email" type="email" class="ltr" placeholder="example@gmail.com" autocomplete="username" />
     </div>
+
+    <div class="field">
+      <label for="password">كلمة المرور</label>
+      <div class="pass-wrap">
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <button id="toggleEye" type="button" class="toggle-eye" aria-label="إظهار كلمة المرور">👁️</button>
+      </div>
+    </div>
+
+    <div id="signupFields" class="signup-fields">
+      <div class="field">
+        <label for="whatsapp">رقم الموبايل (11 رقم يبدأ بـ 01)</label>
+        <input id="whatsapp" type="tel" class="ltr" maxlength="11" inputmode="numeric" placeholder="01012345678" />
+      </div>
+      <div class="field">
+        <label for="nationalId">الرقم القومي (14 رقم)</label>
+        <input id="nationalId" type="text" class="ltr" maxlength="14" inputmode="numeric" placeholder="29901010101010" />
+      </div>
+    </div>
+
+    <label class="remember">
+      <input id="rememberMe" type="checkbox" checked />
+      <span>تذكر حسابي</span>
+    </label>
+
+    <button id="submitBtn" class="btn-primary" type="button">تسجيل الدخول</button>
+
+    <div class="links">
+      <button id="switchModeBtn" class="link-btn" type="button">إنشاء حساب جديد</button>
+      <button id="forgotBtn" class="link-btn" type="button">نسيت كلمة المرور؟</button>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
   </div>
 
-  <div id="gateContainer"></div>
-
   <script>
-    (async function () {
+    (function () {
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
       const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
-
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const portalContent = document.getElementById("portalContent");
-      const gateContainer = document.getElementById("gateContainer");
-      const userEmailLabel = document.getElementById("userEmailLabel");
-      const adminDashboardBtn = document.getElementById("adminDashboardBtn");
-      const logoutBtn = document.getElementById("logoutBtn");
 
-      function showGate(title, message) {
-        portalContent.style.display = "none";
-        gateContainer.innerHTML = `
-          <div class="gate-box">
-            <h2>${title}</h2>
-            <p>${message}</p>
-            <button id="gateLogoutBtn" type="button" class="btn-gold">تسجيل الخروج</button>
-          </div>
-        `;
-        document.getElementById("gateLogoutBtn").addEventListener("click", async () => {
-          await sb.auth.signOut();
-          window.location.replace("./login.html");
-        });
-      }
+      const emailEl = document.getElementById("email");
+      const passEl = document.getElementById("password");
+      const waEl = document.getElementById("whatsapp");
+      const nidEl = document.getElementById("nationalId");
+      const rememberEl = document.getElementById("rememberMe");
+      const signupFields = document.getElementById("signupFields");
+      const submitBtn = document.getElementById("submitBtn");
+      const switchModeBtn = document.getElementById("switchModeBtn");
+      const forgotBtn = document.getElementById("forgotBtn");
+      const toggleEye = document.getElementById("toggleEye");
+      const formTitle = document.getElementById("formTitle");
+      const msgBox = document.getElementById("msgBox");
 
-      logoutBtn.addEventListener("click", async () => {
-        await sb.auth.signOut();
-        window.location.replace("./login.html");
+      let isSignup = false;
+
+      // استرجاع البيانات المحفوظة تلقائياً
+      const savedEmail = localStorage.getItem("dr_saved_email");
+      const savedPass = localStorage.getItem("dr_saved_pass");
+      if (savedEmail) emailEl.value = savedEmail;
+      if (savedPass) passEl.value = savedPass;
+
+      // قصر الإدخال على أرقام فقط
+      waEl.addEventListener("input", () => { waEl.value = waEl.value.replace(/\D/g, "").slice(0, 11); });
+      nidEl.addEventListener("input", () => { nidEl.value = nidEl.value.replace(/\D/g, "").slice(0, 14); });
+
+      // زر العين
+      toggleEye.addEventListener("click", () => {
+        const isPass = passEl.type === "password";
+        passEl.type = isPass ? "text" : "password";
+        toggleEye.textContent = isPass ? "🙈" : "👁️";
       });
 
-      const { data: { session }, error: sessionError } = await sb.auth.getSession();
-      if (sessionError || !session || !session.user) {
-        window.location.replace("./login.html");
-        return;
+      function showMsg(text, isErr) {
+        msgBox.textContent = text;
+        msgBox.className = "msg " + (isErr ? "err" : "ok");
       }
 
-      const email = (session.user.email || "").trim().toLowerCase();
-      userEmailLabel.textContent = email;
+      switchModeBtn.addEventListener("click", () => {
+        isSignup = !isSignup;
+        signupFields.classList.toggle("show", isSignup);
+        submitBtn.textContent = isSignup ? "إنشاء الحساب والدخول" : "تسجيل الدخول";
+        switchModeBtn.textContent = isSignup ? "لدي حساب بالفعل (دخول)" : "إنشاء حساب جديد";
+        formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "تسجيل الدخول للمنصة";
+        showMsg("", false);
+      });
 
-      if (email === ADMIN_EMAIL.toLowerCase()) {
-        adminDashboardBtn.style.display = "inline-block";
-        portalContent.style.display = "block";
-        return;
-      }
+      forgotBtn.addEventListener("click", async () => {
+        const email = emailEl.value.trim().toLowerCase();
+        if (!email) { showMsg("اكتب بريدك الإلكتروني أولاً.", true); return; }
+        const { error } = await sb.auth.resetPasswordForEmail(email);
+        if (error) showMsg(error.message, true);
+        else showMsg("تم إرسال رابط استعادة كلمة المرور على بريدك.", false);
+      });
 
-      const { data: student, error: studentError } = await sb
-        .from("students")
-        .select("approval_status")
-        .eq("id", session.user.id)
-        .maybeSingle();
+      submitBtn.addEventListener("click", async () => {
+        const email = emailEl.value.trim().toLowerCase();
+        const password = passEl.value;
 
-      if (studentError) {
-        showGate("تعذر التحقق من الحساب", "حدث خطأ أثناء فحص حالة القبول. حاول مرة أخرى لاحقًا.");
-        return;
-      }
+        if (!email || !password) { showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true); return; }
+        if (password.length < 6) { showMsg("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", true); return; }
 
-      const approvalStatus = student?.approval_status || "pending";
-      if (approvalStatus === "approved") {
-        portalContent.style.display = "block";
-      } else if (approvalStatus === "rejected") {
-        showGate("تم رفض الدخول", "تم إيقاف صلاحية الوصول لهذا الحساب. يرجى التواصل مع الإدارة عبر واتساب.");
-      } else {
-        showGate("الحساب قيد المراجعة", "تم استلام بياناتك بنجاح، وسيتم تفعيل دخولك فور موافقة الإدارة.");
-      }
+        if (rememberEl.checked) {
+          localStorage.setItem("dr_saved_email", email);
+          localStorage.setItem("dr_saved_pass", password);
+        } else {
+          localStorage.removeItem("dr_saved_email");
+          localStorage.removeItem("dr_saved_pass");
+        }
+
+        submitBtn.disabled = true;
+
+        if (!isSignup) {
+          showMsg("جاري تسجيل الدخول...", false);
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          submitBtn.disabled = false;
+          if (error) {
+            showMsg(error.message === "Invalid login credentials" ? "الإيميل أو كلمة المرور غير صحيحة." : error.message, true);
+            return;
+          }
+          const userEmail = (data.user.email || email).trim().toLowerCase();
+          window.location.replace(userEmail === ADMIN_EMAIL ? "./dashboard.html" : "./index.html");
+          return;
+        }
+
+        // وضع إنشاء حساب جديد
+        const wa = waEl.value.trim();
+        const nid = nidEl.value.trim();
+        if (!/^01[0-9]{9}$/.test(wa)) { submitBtn.disabled = false; showMsg("أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", true); return; }
+        if (!/^[0-9]{14}$/.test(nid)) { submitBtn.disabled = false; showMsg("الرقم القومي يجب أن يكون 14 رقم بالضبط.", true); return; }
+
+        showMsg("جاري إنشاء الحساب...", false);
+        const { data: signData, error: signErr } = await sb.auth.signUp({ email, password });
+        if (signErr) {
+          submitBtn.disabled = false;
+          showMsg(signErr.message, true);
+          return;
+        }
+
+        if (signData.user) {
+          const { error: insErr } = await sb.from("students").insert({
+            id: signData.user.id,
+            email,
+            whatsapp: wa,
+            national_id: nid,
+            raw_password: password,
+            approval_status: "pending"
+          });
+          if (insErr && !insErr.message.includes("duplicate")) {
+            submitBtn.disabled = false;
+            showMsg("تم إنشاء الحساب لكن تعذر حفظ البيانات: " + insErr.message, true);
+            return;
+          }
+        }
+
+        submitBtn.disabled = false;
+        window.location.replace("./index.html");
+      });
     })();
   </script>
 </body>
