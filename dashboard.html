@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة تحكم الطلاب — ملزمة الدكتور</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      font-family: 'Cairo', sans-serif;
+      color: #fff;
+      background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 18px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: #ffd166; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button {
+      font-family: inherit; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      padding: 9px 13px; font-size: 0.9rem;
+    }
+    input { background: #0b1220; color: #fff; min-width: 240px; }
+    button { background: #ffd166; color: #07142b; font-weight: 800; cursor: pointer; }
+    button.ghost { background: rgba(255,255,255,0.1); color: #fff; }
+    button.ok { background: #16a34a; color: #fff; border-color: transparent; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: rgba(17, 24, 39, 0.85); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.12); }
+    .stat b { font-size: 1.55rem; color: #4ade80; display: block; }
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15); }
+    table { width: 100%; border-collapse: collapse; background: rgba(11, 18, 32, 0.94); }
+    th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.9rem; }
+    th { background: rgba(255, 209, 102, 0.14); color: #ffd166; }
+    .badge-new { background: rgba(250, 204, 21, 0.18); color: #fde047; padding: 3px 9px; border-radius: 999px; font-weight: 800; }
+    .badge-ok { background: rgba(74, 222, 128, 0.18); color: #4ade80; padding: 3px 9px; border-radius: 999px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>لوحة تحكم الطلاب — ملزمة الدكتور</h1>
+      <div class="actions">
+        <input id="searchInput" type="search" placeholder="ابحث بالرقم القومي أو واتساب أو جيميل..." />
+        <button id="refreshBtn" class="ghost" type="button">تحديث</button>
+        <button id="exportBtn" type="button">تصدير CSV</button>
+        <button id="logoutBtn" class="ghost" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>إجمالي الطلاب</span><b id="totalCount">0</b></div>
+      <div class="stat"><span>طلبات جديدة</span><b id="newCount" style="color:#fde047;">0</b></div>
+      <div class="stat"><span>تمت المراجعة</span><b id="reviewedCount">0</b></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>رقم واتساب</th>
+            <th>الرقم القومي</th>
+            <th>الجيميل</th>
+            <th>الحالة</th>
+            <th>تاريخ التسجيل</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="studentsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (async function () {
+      const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
+      const ADMIN_EMAIL = "admin0100500500@gmail.com";
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        window.location.href = "./login.html";
+        return;
+      }
+
+      const tbody = document.getElementById("studentsBody");
+      const totalEl = document.getElementById("totalCount");
+      const newEl = document.getElementById("newCount");
+      const reviewedEl = document.getElementById("reviewedCount");
+      const searchInput = document.getElementById("searchInput");
+
+      let students = [];
+
+      async function loadStudents() {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr>`;
+        const { data, error } = await sb
+          .from("students")
+          .select("id, whatsapp, national_id, email, status, created_at")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#fca5a5;">خطأ: ${error.message}</td></tr>`;
+          return;
+        }
+        students = data || [];
+        render();
+      }
+
+      function render() {
+        const q = searchInput.value.trim().toLowerCase();
+        const newTotal = students.filter((s) => s.status === "new").length;
+        totalEl.textContent = String(students.length);
+        newEl.textContent = String(newTotal);
+        reviewedEl.textContent = String(students.length - newTotal);
+
+        const filtered = students.filter((s) =>
+          (s.whatsapp || "").includes(q) ||
+          (s.national_id || "").includes(q) ||
+          (s.email || "").toLowerCase().includes(q)
+        );
+
+        tbody.innerHTML = filtered.map((s, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td dir="ltr">${s.whatsapp || ""}</td>
+            <td dir="ltr">${s.national_id || ""}</td>
+            <td dir="ltr">${s.email || ""}</td>
+            <td>${s.status === "new" ? '<span class="badge-new">جديد</span>' : '<span class="badge-ok">تمت المراجعة</span>'}</td>
+            <td>${s.created_at ? new Date(s.created_at).toLocaleString("ar-EG") : ""}</td>
+            <td>
+              ${s.status === "new"
+                ? `<button class="ok" data-id="${s.id}" type="button">تأكيد المراجعة</button>`
+                : "—"}
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" style="text-align:center;color:#94a3b8;">لا توجد بيانات مطابقة</td></tr>`;
+
+        tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            const id = btn.getAttribute("data-id");
+            const { error } = await sb.from("students").update({ status: "reviewed" }).eq("id", id);
+            if (!error) await loadStudents();
+            else btn.disabled = false;
+          });
+        });
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", loadStudents);
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const rows = [["whatsapp", "national_id", "email", "status", "created_at"]];
+        students.forEach((s) => rows.push([s.whatsapp, s.national_id, s.email, s.status, s.created_at || ""]));
+        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "students-el-doktor.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        window.location.href = "./login.html";
+      });
+
+      searchInput.addEventListener("input", render);
+      await loadStudents();
+    })();
+  </script>
+</body>
+</html>

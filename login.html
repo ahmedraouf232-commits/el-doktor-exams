@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>تسجيل الدخول — ملزمة الدكتور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /*
+      From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/brave-moose-56
+      MIT License, Copyright (c) Praashoo7 (Prashant)
+      Adapted for El-Doktor portal (RTL, Arabic fields, Glass/Gold theme)
+    */
+    :root {
+      --bg-deep: #07142b;
+      --bg-mid: #102d5c;
+      --gold: #ffd166;
+      --card-bg: #111827;
+      --field-bg: #0b1220;
+      --btn-bg: #1f2937;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 152, 248, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 209, 102, 0.14), transparent 42%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+    }
+
+    .doktor-auth-form {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 26px 28px 24px;
+      background-color: var(--card-bg);
+      border: 1.5px solid rgba(255, 209, 102, 0.35);
+      border-radius: 25px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      transition: 0.35s ease-in-out;
+    }
+
+    .doktor-auth-form:hover {
+      transform: scale(1.015);
+      border-color: var(--gold);
+    }
+
+    .doktor-heading {
+      text-align: center;
+      margin: 4px 0 2px;
+      color: var(--gold);
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+    }
+
+    .doktor-sub {
+      text-align: center;
+      margin: 0 0 8px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .doktor-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 25px;
+      padding: 10px 14px;
+      background-color: var(--field-bg);
+      box-shadow: inset 2px 5px 10px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .doktor-field:focus-within { border-color: var(--gold); }
+
+    .doktor-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: var(--gold);
+    }
+
+    .doktor-input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .doktor-input::placeholder { color: #94a3b8; }
+
+    .doktor-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .doktor-btn-primary,
+    .doktor-btn-secondary,
+    .doktor-btn-danger {
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.25s ease-in-out;
+      background-color: var(--btn-bg);
+      color: #fff;
+    }
+
+    .doktor-btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #eab308, #f59e0b);
+      color: #07142b;
+    }
+
+    .doktor-btn-secondary {
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .doktor-btn-primary:hover:not(:disabled),
+    .doktor-btn-secondary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .doktor-btn-danger {
+      margin-top: 4px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .doktor-btn-danger:hover:not(:disabled) {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .doktor-msg {
+      min-height: 20px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #86efac;
+    }
+
+    .doktor-msg.error { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <form class="doktor-auth-form" id="studentAuthForm" novalidate>
+    <p class="doktor-heading">بوابة ملزمة الدكتور</p>
+    <p class="doktor-sub">سجّل حسابك أو ادخل لمتابعة الاختبارات</p>
+
+    <div class="doktor-field">
+      <svg class="doktor-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.17-1.36A10 10 0 1 0 12 2zm4.8 14.1c-.2.56-1.15 1.07-1.6 1.14-.42.06-.95.09-1.53-.1-.35-.11-.8-.26-1.38-.51-2.43-1.05-4.01-3.52-4.13-3.68-.12-.16-.99-1.32-.99-2.51s.63-1.78.85-2.02c.22-.24.48-.3.64-.3h.46c.15 0 .35-.06.55.42.2.49.69 1.69.75 1.81.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.24.25-.1.49.14.24.62 1.02 1.33 1.65.91.81 1.68 1.06 1.92 1.18.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.54-.12.22.08 1.4.66 1.64.78.24.12.4.18.46.28.06.1.06.58-.14 1.14z"/>
+      </svg>
+      <input class="doktor-input" id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" placeholder="رقم واتساب (مثال: 01050889596)" />
+    </div>
+
+    <div class="doktor-field">
+      <svg class="doktor-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-2.5 8c0-1.66 2.01-2.5 4.5-2.5s4.5.84 4.5 2.5v.5h-9V17zM13 9h6v2h-6V9zm0 4h6v2h-6v-2z"/>
+      </svg>
+      <input class="doktor-input" id="nationalId" name="nationalId" type="text" inputmode="numeric" maxlength="14" placeholder="الرقم القومي (14 رقم)" />
+    </div>
+
+    <div class="doktor-field">
+      <svg class="doktor-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M13.106 7.222c0-2.967-2.249-5.032-5.482-5.032-3.35 0-5.646 2.318-5.646 5.702 0 3.493 2.235 5.708 5.762 5.708.862 0 1.689-.123 2.304-.335v-.862c-.43.199-1.354.328-2.29.328-2.926 0-4.813-1.88-4.813-4.798 0-2.844 1.921-4.881 4.594-4.881 2.735 0 4.608 1.688 4.608 4.156 0 1.682-.554 2.769-1.416 2.769-.492 0-.772-.28-.772-.76V5.206H8.923v.834h-.11c-.266-.595-.881-.964-1.6-.964-1.4 0-2.378 1.162-2.378 2.823 0 1.737.957 2.906 2.379 2.906.8 0 1.415-.39 1.709-1.087h.11c.081.67.703 1.148 1.503 1.148 1.572 0 2.57-1.415 2.57-3.643zm-7.177.704c0-1.197.54-1.907 1.456-1.907.93 0 1.524.738 1.524 1.907S8.308 9.84 7.371 9.84c-.895 0-1.442-.725-1.442-1.914z"/>
+      </svg>
+      <input class="doktor-input" id="email" name="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني (example@gmail.com)" required />
+    </div>
+
+    <div class="doktor-field">
+      <svg class="doktor-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+      </svg>
+      <input class="doktor-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف فأكثر)" required />
+    </div>
+
+    <div class="doktor-btn-row">
+      <button type="button" class="doktor-btn-primary" id="loginBtn">تسجيل الدخول</button>
+      <button type="button" class="doktor-btn-secondary" id="signupBtn">إنشاء حساب</button>
+    </div>
+
+    <button type="button" class="doktor-btn-danger" id="forgotBtn">نسيت كلمة المرور</button>
+
+    <div class="doktor-msg" id="authMsg" role="status" aria-live="polite"></div>
+  </form>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
+      const ADMIN_EMAIL = "admin0100500500@gmail.com";
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const form = document.getElementById("studentAuthForm");
+      const msg = document.getElementById("authMsg");
+      const loginBtn = document.getElementById("loginBtn");
+      const signupBtn = document.getElementById("signupBtn");
+      const forgotBtn = document.getElementById("forgotBtn");
+
+      function showMsg(text, isError) {
+        msg.textContent = text;
+        msg.classList.toggle("error", Boolean(isError));
+      }
+
+      function setBusy(busy) {
+        loginBtn.disabled = busy;
+        signupBtn.disabled = busy;
+        forgotBtn.disabled = busy;
+      }
+
+      function validateSignupFields() {
+        const whatsapp = document.getElementById("whatsapp").value.replace(/\D/g, "").trim();
+        const nationalId = document.getElementById("nationalId").value.replace(/\D/g, "").trim();
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const password = document.getElementById("password").value;
+
+        if (!/^01[0125]\d{8}$/.test(whatsapp)) return { error: "أدخل رقم واتساب مصري صحيح من 11 رقم." };
+        if (!/^\d{14}$/.test(nationalId)) return { error: "الرقم القومي يجب أن يكون 14 رقمًا." };
+        if (!email.endsWith("@gmail.com")) return { error: "يرجى إدخال بريد Gmail صحيح." };
+        if (password.length < 6) return { error: "كلمة المرور يجب ألا تقل عن 6 أحرف." };
+        return { data: { whatsapp, nationalId, email, password } };
+      }
+
+      signupBtn.addEventListener("click", async () => {
+        const parsed = validateSignupFields();
+        if (parsed.error) return showMsg(parsed.error, true);
+
+        setBusy(true);
+        showMsg("جاري إنشاء الحساب...", false);
+
+        const { whatsapp, nationalId, email, password } = parsed.data;
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { whatsapp, national_id: nationalId } }
+        });
+
+        if (error) {
+          setBusy(false);
+          return showMsg(error.message || "تعذر إنشاء الحساب.", true);
+        }
+
+        if (data.session && data.user) {
+          const { error: dbErr } = await sb.from("students").upsert({
+            id: data.user.id,
+            whatsapp,
+            national_id: nationalId,
+            email,
+            status: "new"
+          }, { onConflict: "id" });
+
+          if (dbErr) {
+            setBusy(false);
+            return showMsg("تم الحساب لكن تعذر حفظ البيانات: " + dbErr.message, true);
+          }
+          showMsg("تم التسجيل وحفظ بياناتك بنجاح! جاري التحويل...", false);
+          setTimeout(() => { window.location.href = "./index.html"; }, 800);
+        } else {
+          setBusy(false);
+          showMsg("تم إنشاء الحساب! فعّل بريدك من Gmail ثم سجل الدخول.", false);
+        }
+      });
+
+      loginBtn.addEventListener("click", async () => {
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const password = document.getElementById("password").value;
+        const whatsapp = document.getElementById("whatsapp").value.replace(/\D/g, "").trim();
+        const nationalId = document.getElementById("nationalId").value.replace(/\D/g, "").trim();
+
+        if (!email || !password) return showMsg("أدخل الجيميل وكلمة المرور.", true);
+
+        setBusy(true);
+        showMsg("جاري تسجيل الدخول...", false);
+
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          setBusy(false);
+          return showMsg(error.message || "بيانات الدخول غير صحيحة.", true);
+        }
+
+        // لو الطالب كتب واتساب ورقم قومي وقت الدخول نحدّث صفه إن وجد
+        if (data.user && /^01[0125]\d{8}$/.test(whatsapp) && /^\d{14}$/.test(nationalId)) {
+          await sb.from("students").upsert({
+            id: data.user.id,
+            whatsapp,
+            national_id: nationalId,
+            email: data.user.email
+          }, { onConflict: "id" });
+        }
+
+        const isAdmin = (data.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        showMsg("تم تسجيل الدخول بنجاح! جاري التحويل...", false);
+        setTimeout(() => {
+          window.location.href = isAdmin ? "./dashboard.html" : "./index.html";
+        }, 700);
+      });
+
+      forgotBtn.addEventListener("click", async () => {
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        if (!email) return showMsg("اكتب بريدك الإلكتروني أولًا لإرسال رابط الاستعادة.", true);
+
+        setBusy(true);
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/login.html"
+        });
+        setBusy(false);
+
+        if (error) return showMsg(error.message || "تعذر إرسال رابط الاستعادة.", true);
+        showMsg("تم إرسال رابط استعادة كلمة المرور إلى بريدك.", false);
+      });
+
+      form.addEventListener("submit", (e) => e.preventDefault());
+    })();
+  </script>
+</body>
+</html>
