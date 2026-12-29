@@ -10,34 +10,45 @@
     *, *::before, *::after { box-sizing: border-box; }
     :root { --font-size: 13px; }
     body {
-      margin: 0; padding: 14px 12px 60px; font-family: 'Cairo', sans-serif;
-      background: #f1f5f9; color: #0f172a; user-select: none;
+      margin: 0; padding: 12px 10px 70px; font-family: 'Cairo', sans-serif;
+      background: #eef2f6; color: #0f172a; user-select: none;
     }
-    .wrap { max-width: 1440px; margin: 0 auto; }
+    .wrap { max-width: 1480px; margin: 0 auto; }
 
     .top {
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
       background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
     }
-    h1 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+    h1 { margin: 0; font-size: 1.12rem; font-weight: 900; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      background: #f8fafc; border: 1px solid #94a3b8; border-radius: 10px;
       padding: 6px 10px; margin-bottom: 8px;
     }
+    .bulk-bar {
+      display: none; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: #dbeafe; border: 1.5px solid #2563eb; border-radius: 10px;
+      padding: 6px 12px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 800; color: #1e3a8a;
+    }
+    .bulk-bar.show { display: flex; }
+
     .tb-sep { width: 1px; height: 22px; background: #cbd5e1; margin: 0 2px; }
     .tb-btn, .nav-btn {
-      font-family: inherit; border-radius: 6px; border: 1px solid #cbd5e1;
+      font-family: inherit; border-radius: 6px; border: 1px solid #94a3b8;
       background: #fff; color: #0f172a; padding: 4px 9px; font-size: 0.8rem;
       font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
     }
     .tb-btn:hover, .nav-btn:hover { background: #e2e8f0; }
     .tb-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .tb-btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .tb-btn.ok { background: #16a34a; color: #fff; border-color: #15803d; }
+    .tb-btn.no { background: #ea580c; color: #fff; border-color: #c2410c; }
+    .tb-btn.dl { background: #dc2626; color: #fff; border-color: #b91c1c; }
+
     input[type="search"] {
-      font-family: inherit; border-radius: 6px; border: 1px solid #cbd5e1;
+      font-family: inherit; border-radius: 6px; border: 1px solid #94a3b8;
       padding: 4px 10px; font-size: 0.82rem; min-width: 210px; user-select: text; background: #fff;
     }
     .hidden-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
@@ -48,69 +59,78 @@
 
     .sheet-wrap {
       overflow: auto; max-height: 73vh; background: #fff;
-      border: 1px solid #94a3b8; border-radius: 8px; position: relative;
+      border: 1.5px solid #64748b; border-radius: 8px; position: relative;
     }
     table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
 
     .letter-row th {
-      background: #e2e8f0; color: #1e293b; font-size: 0.76rem; font-weight: 900;
-      padding: 3px 4px; border-bottom: 1px solid #94a3b8; border-right: 1px solid #cbd5e1;
-      position: sticky; top: 0; z-index: 22; cursor: ns-resize;
+      background: #e2e8f0; color: #0f172a; font-size: 0.78rem; font-weight: 900;
+      padding: 4px 6px; border-bottom: 1.5px solid #64748b; border-right: 1.5px solid #64748b;
+      position: sticky; top: 0; z-index: 24; cursor: grab; transition: transform .15s ease, background .15s ease;
     }
+    .letter-row th:active { cursor: grabbing; }
+    .letter-row th.drag-motion { transform: translateY(-2px) scale(1.03); background: #bfdbfe; z-index: 40; }
+    .letter-row th.drop-before { box-shadow: inset -3px 0 0 #2563eb; }
+    .letter-row th.drop-after { box-shadow: inset 3px 0 0 #2563eb; }
+    .letter-resizer {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
+      cursor: col-resize; z-index: 35;
+    }
+    .letter-resizer:hover { background: #2563eb; }
+
     .header-row th {
       background: #0f172a; color: #fff; font-size: 0.8rem; font-weight: 800;
-      padding: 5px 6px; border-bottom: 2px solid #334155; border-right: 1px solid #334155;
-      position: sticky; top: 26px; z-index: 20;
+      padding: 5px 6px; border-bottom: 2px solid #334155; border-right: 1.5px solid #475569;
+      position: sticky; top: 28px; z-index: 20;
     }
 
     td {
-      border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
+      border-right: 1.5px solid #94a3b8; border-bottom: 1.5px solid #94a3b8;
       padding: 4px 6px; text-align: center; font-size: var(--font-size);
       vertical-align: middle; position: relative; background: #fff;
+      transition: background .15s ease;
     }
     td.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     td.wrap-on { white-space: normal; word-break: break-word; line-height: 1.35; }
 
-    /* تثبيت الأعمدة الثلاثة الأولى */
-    .st-0 { position: sticky !important; right: 0; width: 52px; min-width: 52px; z-index: 15; }
-    .st-1 { position: sticky !important; right: 52px; width: 96px; min-width: 96px; z-index: 15; }
-    .st-2 { position: sticky !important; right: 148px; width: 62px; min-width: 62px; z-index: 15; }
+    /* تثبيت الأعمدة الثلاثة الأولى: # ثم الإجراءات ثم الطلب */
+    .st-0 { position: sticky !important; right: 0; width: 58px; min-width: 58px; z-index: 15; }
+    .st-1 { position: sticky !important; right: 58px; width: 64px; min-width: 64px; z-index: 15; }
+    .st-2 { position: sticky !important; right: 122px; width: 112px; min-width: 112px; z-index: 15; }
     .letter-row .st-0, .letter-row .st-1, .letter-row .st-2 { z-index: 35 !important; background: #cbd5e1; }
     .header-row .st-0, .header-row .st-1, .header-row .st-2 { z-index: 34 !important; background: #0f172a; }
 
-    /* ألوان الصفوف عند التغيير فقط */
-    tr.status-colored-approved td { background: #dcfce7; }
-    tr.status-colored-rejected td { background: #fee2e2; }
-    tr.status-colored-pending td { background: #fef9c3; }
-    tr.status-colored-approved td.st-0, tr.status-colored-approved td.st-1, tr.status-colored-approved td.st-2 { background: #bbf7d0; }
-    tr.status-colored-rejected td.st-0, tr.status-colored-rejected td.st-1, tr.status-colored-rejected td.st-2 { background: #fecaca; }
-    tr.status-colored-pending td.st-0, tr.status-colored-pending td.st-1, tr.status-colored-pending td.st-2 { background: #fef08a; }
+    /* ألوان الصفوف عند التغيير فقط (الافتراضي أبيض) */
+    tr.colored-approved td { background: #dcfce7; }
+    tr.colored-rejected td { background: #fee2e2; }
+    tr.colored-pending td { background: #fef9c3; }
+    tr.colored-approved td.st-0, tr.colored-approved td.st-1, tr.colored-approved td.st-2 { background: #bbf7d0; }
+    tr.colored-rejected td.st-0, tr.colored-rejected td.st-1, tr.colored-rejected td.st-2 { background: #fecaca; }
+    tr.colored-pending td.st-0, tr.colored-pending td.st-1, tr.colored-pending td.st-2 { background: #fef08a; }
+
+    /* تنسيق شرطي للتكرار في العمود الواحد */
+    td.dup-val { background: #fecaca !important; color: #7f1d1d !important; font-weight: 800; }
 
     /* تحديد إكسل */
-    td.cell-sel { outline: 2px solid #2563eb; outline-offset: -2px; background: rgba(37,99,235,0.18) !important; }
-    tr.row-sel td { background: rgba(59,130,246,0.16) !important; }
-    td.col-sel { background: rgba(59,130,246,0.16) !important; }
-    tr.row-drop-target td { border-top: 3px solid #2563eb !important; }
-    th.col-drop-target { box-shadow: inset 3px 0 0 #38bdf8; }
+    td.cell-sel { outline: 2px solid #2563eb; outline-offset: -2px; background: rgba(37,99,235,0.2) !important; }
+    tr.row-sel td { background: rgba(59,130,246,0.18) !important; }
+    tr.row-motion { transform: translateY(-2px); opacity: 0.9; box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
+    tr.row-drop-before td { border-top: 3px solid #2563eb !important; }
+    tr.row-drop-after td { border-bottom: 3px solid #2563eb !important; }
+
+    .row-grip { cursor: grab; font-size: 0.75rem; color: #334155; }
+    .row-num { cursor: pointer; font-weight: 900; padding: 0 2px; }
 
     .th-inner { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
-    .drag-col-handle { cursor: grab; font-size: 0.85rem; padding: 0 2px; color: #93c5fd; }
-    .drag-col-handle:active { cursor: grabbing; }
-    .menu-tri {
+    .sort-tri {
       background: rgba(255,255,255,0.14); color: #ffd166; border: none; border-radius: 3px;
+      font-size: 0.66rem; padding: 1px 4px; cursor: pointer; line-height: 1.2;
+    }
+    .menu-tri {
+      background: rgba(255,255,255,0.14); color: #93c5fd; border: none; border-radius: 3px;
       font-size: 0.68rem; padding: 1px 4px; cursor: pointer; line-height: 1.2;
     }
-    .col-resizer {
-      position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
-      cursor: col-resize; z-index: 30;
-    }
-    .col-resizer:hover { background: #38bdf8; }
 
-    .row-grip { cursor: grab; font-size: 0.72rem; color: #475569; margin-left: 2px; }
-    .row-grip:active { cursor: grabbing; }
-    .row-num-btn { cursor: pointer; font-weight: 800; }
-
-    /* أزرار الإجراءات صفين مضغوطين */
     .act-2x2 { display: grid; grid-template-columns: repeat(2, 24px); gap: 2px; justify-content: center; }
     .ic {
       width: 24px; height: 20px; padding: 0; border: none; border-radius: 4px;
@@ -127,9 +147,8 @@
     .b-approved { background: #86efac; color: #14532d; }
     .b-rejected { background: #fca5a5; color: #7f1d1d; }
 
-    /* قائمة المثلث المنبثقة */
     .ctx-menu {
-      display: none; position: fixed; z-index: 90; min-width: 210px;
+      display: none; position: fixed; z-index: 90; min-width: 215px;
       background: #fff; border: 1px solid #94a3b8; border-radius: 10px;
       box-shadow: 0 12px 28px rgba(15,23,42,0.22); padding: 5px;
     }
@@ -144,8 +163,17 @@
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-bg.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 400px; user-select: text; }
-    .modal input { width: 100%; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; }
+    .modal { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; user-select: text; }
+    .modal input, .modal select {
+      width: 100%; margin-bottom: 10px; padding: 8px 10px;
+      border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 18px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 700; display: none;
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
@@ -153,12 +181,12 @@
     <div class="top">
       <h1>لوحة تحكم الطلاب — شيت إكسل</h1>
       <div class="actions">
+        <button class="tb-btn ok" id="openAddBtn" type="button">+ إضافة طلب</button>
         <button class="tb-btn" id="undoBtn" type="button">↶ تراجع</button>
         <button class="tb-btn" id="redoBtn" type="button">↷ إعادة</button>
-        <button class="tb-btn" id="copyBtn" type="button">نسخ (كلمة واحدة)</button>
+        <button class="tb-btn" id="copyBtn" type="button">نسخ (إكسل)</button>
         <button class="tb-btn" id="clearSelBtn" type="button">إلغاء التحديد</button>
-        <button class="tb-btn" id="autoFitBtn" type="button">تضييق تلقائي</button>
-        <button class="tb-btn" id="resetViewBtn" type="button">ضبط الأعمدة</button>
+        <button class="tb-btn" id="resetViewBtn" type="button">ضبط افتراضي</button>
         <button class="tb-btn" id="refreshBtn" type="button">تحديث</button>
         <button class="tb-btn dark" id="exportBtn" type="button">تصدير CSV</button>
         <a class="nav-btn" href="./index.html">البوابة</a>
@@ -168,10 +196,11 @@
 
     <div class="toolbar">
       <button class="tb-btn active" data-f="all">الكل (<span id="cAll">0</span>)</button>
-      <button class="tb-btn" data-f="pending">قيد المراجعة (<span id="cPend">0</span>)</button>
+      <button class="tb-btn" data-f="pending">قيد الانتظار (<span id="cPend">0</span>)</button>
       <button class="tb-btn" data-f="approved">مقبول (<span id="cApp">0</span>)</button>
       <button class="tb-btn" data-f="rejected">مرفوض (<span id="cRej">0</span>)</button>
       <div class="tb-sep"></div>
+      <button class="tb-btn active" id="dupToggleBtn" type="button">تمييز التكرار: تشغيل</button>
       <button class="tb-btn" id="wrapToggleBtn" type="button">التفاف النص: إيقاف</button>
       <button class="tb-btn" id="alignToggleBtn" type="button">محاذاة: وسط</button>
       <button class="tb-btn" id="fontDecBtn" type="button">A-</button>
@@ -179,6 +208,15 @@
       <div class="tb-sep"></div>
       <input id="searchInput" type="search" placeholder="بحث بالموبايل أو الرقم القومي أو الإيميل..." />
       <div id="hiddenColsBar" class="hidden-pills"></div>
+    </div>
+
+    <div id="bulkBar" class="bulk-bar">
+      <span>المحدد: <span id="bulkCount">0</span> صف</span>
+      <button class="tb-btn ok" id="bulkApprove" type="button">موافقة جماعية</button>
+      <button class="tb-btn no" id="bulkReject" type="button">رفض جماعي</button>
+      <button class="tb-btn" id="bulkPending" type="button">قيد الانتظار</button>
+      <button class="tb-btn" id="bulkMoveTop" type="button">نقل للأعلى</button>
+      <button class="tb-btn dl" id="bulkDelete" type="button">حذف المحدد</button>
     </div>
 
     <div class="sheet-wrap" id="sheetWrap">
@@ -191,37 +229,44 @@
 
   <!-- قائمة المثلث للعمود -->
   <div id="colMenu" class="ctx-menu">
-    <button class="ctx-item" data-act="sort-asc"><span>ترتيب أبجدي (أ ← ي)</span><span>A↓</span></button>
-    <button class="ctx-item" data-act="sort-desc"><span>ترتيب عكسي (ي ← أ)</span><span>Z↑</span></button>
+    <button class="ctx-item" data-act="sort-asc"><span>ترتيب أبجدي (أ ← ي)</span><span>▲</span></button>
+    <button class="ctx-item" data-act="sort-desc"><span>ترتيب عكسي (ي ← أ)</span><span>▼</span></button>
     <div class="ctx-div"></div>
     <button class="ctx-item" data-act="move-left"><span>تحريك لليمين</span><span>→</span></button>
     <button class="ctx-item" data-act="move-right"><span>تحريك لليسار</span><span>←</span></button>
     <button class="ctx-item" data-act="hide"><span>إخفاء العمود</span><span>👁</span></button>
-    <button class="ctx-item" data-act="fit"><span>تضييق على المحتوى</span><span>↔</span></button>
     <div class="ctx-div"></div>
-    <button class="ctx-item" data-act="copy-col"><span>نسخ العمود (كلمة واحدة)</span><span>⧉</span></button>
+    <button class="ctx-item" data-act="copy-col"><span>نسخ العمود (إكسل)</span><span>⧉</span></button>
   </div>
 
-  <!-- نافذة التعديل -->
-  <div id="editModal" class="modal-bg">
+  <!-- نافذة إضافة / تعديل -->
+  <div id="formModal" class="modal-bg">
     <div class="modal">
-      <h3 style="margin:0 0 10px;">تعديل بيانات الطالب</h3>
-      <input id="edWa" type="text" maxlength="11" placeholder="رقم الموبايل (11 رقم)" dir="ltr" />
-      <input id="edNid" type="text" maxlength="14" placeholder="الرقم القومي (14 رقم)" dir="ltr" />
-      <input id="edEmail" type="email" placeholder="الإيميل" dir="ltr" />
-      <input id="edPass" type="text" placeholder="الباسوورد" dir="ltr" />
+      <h3 id="modalTitle" style="margin:0 0 10px;">إضافة طلب جديد</h3>
+      <input id="fWa" type="text" maxlength="11" placeholder="رقم الموبايل (11 رقم يبدأ بـ 01)" dir="ltr" />
+      <input id="fNid" type="text" maxlength="14" placeholder="الرقم القومي (14 رقم)" dir="ltr" />
+      <input id="fEmail" type="email" placeholder="الإيميل (Gmail)" dir="ltr" />
+      <input id="fPass" type="text" placeholder="الباسوورد" dir="ltr" />
+      <select id="fStatus">
+        <option value="pending">قيد الانتظار</option>
+        <option value="approved">مقبول</option>
+        <option value="rejected">مرفوض</option>
+      </select>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="tb-btn" id="cancelEdit" type="button">إلغاء</button>
-        <button class="tb-btn dark" id="saveEdit" type="button">حفظ</button>
+        <button class="tb-btn" id="cancelModal" type="button">إلغاء</button>
+        <button class="tb-btn dark" id="saveModal" type="button">حفظ</button>
       </div>
     </div>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     (async function () {
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
       const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
+      const REJECT_MSG = "يجب الدفع أولاً على رقم المكتبة 01050889596";
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       const { data: { session } } = await sb.auth.getSession();
@@ -232,31 +277,29 @@
       document.getElementById("app").style.display = "block";
 
       const DEFAULT_COLS = [
-        { key: "whatsapp", label: "الموبايل", width: 118, hidden: false, ltr: true },
-        { key: "national_id", label: "الرقم القومي", width: 142, hidden: false, ltr: true },
-        { key: "email", label: "الإيميل", width: 215, hidden: false, ltr: true },
-        { key: "raw_password", label: "الباسوورد", width: 120, hidden: false, ltr: true },
-        { key: "created_at", label: "تاريخ الانضمام", width: 148, hidden: false, ltr: false }
+        { key: "whatsapp", label: "الموبايل", width: 116, hidden: false, ltr: true },
+        { key: "national_id", label: "الرقم القومي", width: 140, hidden: false, ltr: true },
+        { key: "email", label: "الإيميل", width: 210, hidden: false, ltr: true },
+        { key: "raw_password", label: "الباسوورد", width: 116, hidden: false, ltr: true },
+        { key: "created_at", label: "تاريخ الانضمام", width: 144, hidden: false, ltr: false }
       ];
 
       let cols = loadCols();
       let rows = [];
-      let coloredRowIds = new Set(); // تلوين الصف فقط بعد تغيير الحالة
-      let undoStack = [];
-      let redoStack = [];
+      let rowOrder = loadRowOrder();
+      let coloredMap = loadColoredMap(); // { [id]: status }
+      let undoStack = [], redoStack = [];
       let filter = "all";
-      let sortKey = null;
-      let sortDir = 1;
-      let wrapText = false;
-      let textAlign = "center";
-      let fontSize = 13;
-      let editingId = null;
+      let sortKey = null, sortDir = 1;
+      let highlightDup = true, wrapText = false, textAlign = "center", fontSize = 13;
+      let modalMode = "add", editingId = null;
 
+      // تحديد الخلايا والصفوف
       let dragCellStart = null, dragCellEnd = null, isDraggingCells = false;
+      let rowAnchorIdx = null, isDraggingRowRange = false;
       let selectedRows = new Set();
       let selectedColKey = null;
-      let draggedColKey = null;
-      let draggedRowId = null;
+      let draggedColKey = null, draggedRowIds = [];
       let menuColKey = null;
 
       const thead = document.getElementById("thead");
@@ -264,14 +307,32 @@
       const colMenu = document.getElementById("colMenu");
       const searchInput = document.getElementById("searchInput");
 
+      function showToast(txt) {
+        const t = document.getElementById("toast");
+        t.textContent = txt;
+        t.classList.add("show");
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+      }
+
       function loadCols() {
         try {
-          const s = JSON.parse(localStorage.getItem("dr_sheet_cols_v2") || "null");
+          const s = JSON.parse(localStorage.getItem("dr_sheet_cols_v3") || "null");
           if (Array.isArray(s) && s.length === DEFAULT_COLS.length) return s;
         } catch (_) {}
         return DEFAULT_COLS.map(c => ({ ...c }));
       }
-      function saveCols() { localStorage.setItem("dr_sheet_cols_v2", JSON.stringify(cols)); }
+      function saveCols() { localStorage.setItem("dr_sheet_cols_v3", JSON.stringify(cols)); }
+
+      function loadRowOrder() {
+        try { return JSON.parse(localStorage.getItem("dr_sheet_row_order_v3") || "[]"); } catch (_) { return []; }
+      }
+      function saveRowOrder() { localStorage.setItem("dr_sheet_row_order_v3", JSON.stringify(rowOrder)); }
+
+      function loadColoredMap() {
+        try { return JSON.parse(localStorage.getItem("dr_sheet_colored_v3") || "{}"); } catch (_) { return {}; }
+      }
+      function saveColoredMap() { localStorage.setItem("dr_sheet_colored_v3", JSON.stringify(coloredMap)); }
 
       function esc(v) {
         return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -283,23 +344,27 @@
         return d.toLocaleDateString("ar-EG", { day: "2-digit", month: "short" }) + " " +
           d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
       }
-      function singleWordValue(val) {
-        return String(val ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+      function cleanCellForExcel(val) {
+        return String(val ?? "").replace(/[\r\n\t]+/g, " ").trim();
       }
-      function colLetter(idx) {
-        return String.fromCharCode(65 + idx); // A, B, C, D, E...
-      }
-
-      function pushUndo(snapshot) {
-        undoStack.push(JSON.stringify(snapshot));
+      function pushUndo() {
+        undoStack.push(JSON.stringify({ rows, rowOrder }));
         if (undoStack.length > 25) undoStack.shift();
         redoStack = [];
+      }
+
+      function applySavedOrder(data) {
+        if (!rowOrder.length) return data;
+        const pos = new Map(rowOrder.map((id, i) => [String(id), i]));
+        return [...data].sort((a, b) => (pos.get(String(a.id)) ?? 999999) - (pos.get(String(b.id)) ?? 999999));
       }
 
       async function load() {
         const { data, error } = await sb.from("students").select("*").order("created_at", { ascending: false });
         if (error) { alert("تعذر تحميل البيانات: " + error.message); return; }
-        rows = data || [];
+        rows = applySavedOrder(data || []);
+        rowOrder = rows.map(r => r.id);
+        saveRowOrder();
         renderAll();
       }
 
@@ -324,10 +389,21 @@
         return list;
       }
 
+      function getDuplicateSet(list, key) {
+        const counts = new Map();
+        list.forEach(r => {
+          const v = String(r[key] || "").trim().toLowerCase();
+          if (v) counts.set(v, (counts.get(v) || 0) + 1);
+        });
+        const dups = new Set();
+        counts.forEach((cnt, v) => { if (cnt > 1) dups.add(v); });
+        return dups;
+      }
+
       function badge(st) {
         if (st === "approved") return '<span class="badge b-approved">مقبول</span>';
         if (st === "rejected") return '<span class="badge b-rejected">مرفوض</span>';
-        return '<span class="badge b-pending">قيد المراجعة</span>';
+        return '<span class="badge b-pending">قيد الانتظار</span>';
       }
 
       function inCellRange(r, c) {
@@ -341,19 +417,24 @@
       function renderHead() {
         const vCols = visibleCols();
         const lettersHtml = vCols.map((c, i) => `
-          <th data-sort-col="${c.key}" style="width:${c.width}px;min-width:${c.width}px;" title="اضغط للترتيب الأبجدي">${colLetter(i)}</th>
+          <th data-letter-col="${c.key}" draggable="true" style="width:${c.width}px;min-width:${c.width}px;" title="اسحب لتحريك العمود">
+            ${String.fromCharCode(65 + i)}
+            <div class="letter-resizer" data-resize-col="${c.key}"></div>
+          </th>
         `).join("");
 
+        const statusArrow = sortKey === "approval_status" ? (sortDir === 1 ? "▲" : "▼") : "▲▼";
         const headersHtml = vCols.map(c => {
-          const arrow = sortKey === c.key ? (sortDir === 1 ? "▲" : "▼") : "";
+          const tri = sortKey === c.key ? (sortDir === 1 ? "▲" : "▼") : "▲▼";
           return `
             <th data-col="${c.key}" style="width:${c.width}px;min-width:${c.width}px;">
               <div class="th-inner">
-                <span class="drag-col-handle" draggable="true" data-drag-col="${c.key}" title="سحب لتحريك العمود">✥</span>
-                <span>${esc(c.label)} ${arrow}</span>
-                <button class="menu-tri" type="button" data-menu-col="${c.key}" title="خيارات العمود">▼</button>
+                <span>${esc(c.label)}</span>
+                <span style="display:flex;gap:2px;">
+                  <button class="sort-tri" type="button" data-sort-col="${c.key}" title="ترتيب أبجدي">${tri}</button>
+                  <button class="menu-tri" type="button" data-menu-col="${c.key}" title="خيارات">▼</button>
+                </span>
               </div>
-              <div class="col-resizer" data-resize-col="${c.key}"></div>
             </th>
           `;
         }).join("");
@@ -361,44 +442,60 @@
         thead.innerHTML = `
           <tr class="letter-row">
             <th class="st-0">#</th>
-            <th class="st-1">الحالة</th>
-            <th class="st-2">إجراء</th>
+            <th class="st-1">إجراء</th>
+            <th class="st-2">الطلب</th>
             ${lettersHtml}
           </tr>
           <tr class="header-row">
             <th class="st-0">صف</th>
-            <th class="st-1">الطلب</th>
-            <th class="st-2">أزرار</th>
+            <th class="st-1">أزرار</th>
+            <th class="st-2">
+              <div class="th-inner">
+                <span>الطلب</span>
+                <button class="sort-tri" type="button" data-sort-col="approval_status" title="ترتيب الطلب">${statusArrow}</button>
+              </div>
+            </th>
             ${headersHtml}
           </tr>
         `;
 
-        // ترتيب أبجدي من الحرف A,B,C
-        thead.querySelectorAll("[data-sort-col]").forEach(th => {
-          th.onclick = () => {
-            const k = th.dataset.sortCol;
+        // ترتيب أبجدي بمثلثين ▲▼
+        thead.querySelectorAll("[data-sort-col]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const k = btn.dataset.sortCol;
             if (sortKey === k) sortDir *= -1;
             else { sortKey = k; sortDir = 1; }
             renderAll();
           };
         });
 
-        // سحب العمود من مقبض ✥ فقط
-        thead.querySelectorAll("[data-drag-col]").forEach(h => {
-          h.addEventListener("dragstart", (e) => {
-            e.stopPropagation();
-            draggedColKey = h.dataset.dragCol;
+        // سحب العمود من شريط الأحرف مع موشن
+        thead.querySelectorAll("[data-letter-col]").forEach(th => {
+          const key = th.dataset.letterCol;
+          th.addEventListener("dragstart", (e) => {
+            if (e.target.classList.contains("letter-resizer")) { e.preventDefault(); return; }
+            draggedColKey = key;
+            th.classList.add("drag-motion");
           });
-        });
-        thead.querySelectorAll(".header-row th[data-col]").forEach(th => {
-          th.addEventListener("dragover", (e) => { e.preventDefault(); th.classList.add("col-drop-target"); });
-          th.addEventListener("dragleave", () => th.classList.remove("col-drop-target"));
+          th.addEventListener("dragend", () => {
+            th.classList.remove("drag-motion");
+            thead.querySelectorAll(".drop-before,.drop-after").forEach(x => x.classList.remove("drop-before","drop-after"));
+          });
+          th.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            const rect = th.getBoundingClientRect();
+            const after = e.clientX < rect.left + rect.width / 2; // RTL
+            th.classList.toggle("drop-after", after);
+            th.classList.toggle("drop-before", !after);
+          });
+          th.addEventListener("dragleave", () => th.classList.remove("drop-before","drop-after"));
           th.addEventListener("drop", () => {
-            th.classList.remove("col-drop-target");
-            const targetKey = th.dataset.col;
-            if (!draggedColKey || draggedColKey === targetKey) return;
+            th.classList.remove("drop-before","drop-after");
+            if (!draggedColKey || draggedColKey === key) return;
+            pushUndo();
             const from = cols.findIndex(x => x.key === draggedColKey);
-            const to = cols.findIndex(x => x.key === targetKey);
+            const to = cols.findIndex(x => x.key === key);
             const [m] = cols.splice(from, 1);
             cols.splice(to, 0, m);
             draggedColKey = null;
@@ -407,26 +504,14 @@
           });
         });
 
-        // قائمة المثلث ▼
-        thead.querySelectorAll("[data-menu-col]").forEach(btn => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            menuColKey = btn.dataset.menuCol;
-            const rect = btn.getBoundingClientRect();
-            colMenu.style.top = (rect.bottom + 4) + "px";
-            colMenu.style.left = Math.max(8, rect.left - 160) + "px";
-            colMenu.classList.add("open");
-          };
-        });
-
-        // توسيع/تضييق العمود (RTL)
+        // توسيع وتضييق من الشريط العلوي للأحرف
         thead.querySelectorAll("[data-resize-col]").forEach(rz => {
           rz.addEventListener("mousedown", (e) => {
             e.preventDefault(); e.stopPropagation();
             const col = cols.find(x => x.key === rz.dataset.resizeCol);
             const startX = e.clientX, startW = col.width;
             const onMove = (ev) => {
-              col.width = Math.max(66, startW + (startX - ev.clientX));
+              col.width = Math.max(64, startW + (startX - ev.clientX));
               renderAll();
             };
             const onUp = () => {
@@ -438,32 +523,48 @@
             document.addEventListener("mouseup", onUp);
           });
         });
+
+        thead.querySelectorAll("[data-menu-col]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            menuColKey = btn.dataset.menuCol;
+            const rect = btn.getBoundingClientRect();
+            colMenu.style.top = (rect.bottom + 4) + "px";
+            colMenu.style.left = Math.max(8, rect.left - 165) + "px";
+            colMenu.classList.add("open");
+          };
+        });
       }
 
       function renderBody() {
         const list = getList();
         const vCols = visibleCols();
+        const dupMap = {};
+        if (highlightDup) {
+          vCols.forEach(c => { if (c.key !== "created_at") dupMap[c.key] = getDuplicateSet(list, c.key); });
+        }
 
         tbody.innerHTML = list.map((r, rIdx) => {
           const st = r.approval_status || "pending";
-          const colorCls = coloredRowIds.has(r.id) ? `status-colored-${st}` : "";
-          const rowSel = selectedRows.has(r.id) ? "row-sel" : "";
+          const cSt = coloredMap[r.id];
+          const colorCls = cSt ? `colored-${cSt}` : "";
+          const rowSel = selectedRows.has(String(r.id)) ? "row-sel" : "";
 
           const cells = vCols.map((c, cIdx) => {
             const raw = c.key === "created_at" ? fmtDate(r.created_at) : (r[c.key] || (c.key === "raw_password" ? "—" : ""));
+            const isDup = highlightDup && dupMap[c.key] && dupMap[c.key].has(String(r[c.key] || "").trim().toLowerCase());
             const sel = inCellRange(rIdx, cIdx) || selectedColKey === c.key ? "cell-sel" : "";
             const wrapCls = wrapText ? "wrap-on" : "nowrap";
-            return `<td class="${wrapCls} ${sel}" data-r="${rIdx}" data-c="${cIdx}" data-key="${c.key}" style="width:${c.width}px;min-width:${c.width}px;text-align:${textAlign};" ${c.ltr ? 'dir="ltr"' : ""}>${esc(raw)}</td>`;
+            return `<td class="${wrapCls} ${sel} ${isDup ? "dup-val" : ""}" data-r="${rIdx}" data-c="${cIdx}" style="width:${c.width}px;min-width:${c.width}px;text-align:${textAlign};" ${c.ltr ? 'dir="ltr"' : ""}>${esc(raw)}</td>`;
           }).join("");
 
           return `
-            <tr class="${colorCls} ${rowSel}" data-id="${esc(r.id)}" draggable="true">
+            <tr class="${colorCls} ${rowSel}" data-id="${esc(r.id)}" data-ridx="${rIdx}" draggable="true">
               <td class="st-0">
-                <span class="row-grip" title="اسحب لترتيب الصف">⋮⋮</span>
-                <span class="row-num-btn" title="تحديد الصف">${rIdx + 1}</span>
+                <span class="row-grip" title="اسحب الصف المحدد">⋮⋮</span>
+                <span class="row-num" title="تحديد الصف">${rIdx + 1}</span>
               </td>
-              <td class="st-1">${badge(st)}</td>
-              <td class="st-2">
+              <td class="st-1">
                 <div class="act-2x2">
                   <button class="ic ic-ok" title="موافقة" onclick="setStatus('${esc(r.id)}','approved')">✓</button>
                   <button class="ic ic-no" title="رفض" onclick="setStatus('${esc(r.id)}','rejected')">✕</button>
@@ -471,6 +572,7 @@
                   <button class="ic ic-dl" title="حذف" onclick="delRow('${esc(r.id)}')">🗑</button>
                 </div>
               </td>
+              <td class="st-2">${badge(st)}</td>
               ${cells}
             </tr>
           `;
@@ -493,38 +595,91 @@
           });
         });
 
-        // تحديد الصف بالضغط على رقمه
-        tbody.querySelectorAll(".row-num-btn").forEach(btn => {
-          btn.onclick = (e) => {
+        // تحديد الصفوف من الترقيم (ضغطة / Ctrl / سحب عمودي)
+        tbody.querySelectorAll(".row-num").forEach(numEl => {
+          const tr = numEl.closest("tr");
+          const id = String(tr.dataset.id);
+          const rIdx = +tr.dataset.ridx;
+
+          numEl.addEventListener("mousedown", (e) => {
+            if (e.button !== 0 || e.ctrlKey || e.metaKey) return;
+            isDraggingRowRange = true;
+            rowAnchorIdx = rIdx;
+            selectedRows = new Set([id]);
+            updateBulkBar();
+            paintRows();
+          });
+
+          numEl.addEventListener("click", (e) => {
             e.stopPropagation();
-            const id = btn.closest("tr").dataset.id;
-            if (selectedRows.has(id)) selectedRows.delete(id);
-            else selectedRows.add(id);
-            renderBody();
-          };
+            if (e.ctrlKey || e.metaKey) {
+              if (selectedRows.has(id)) selectedRows.delete(id);
+              else selectedRows.add(id);
+              updateBulkBar();
+              paintRows();
+            }
+          });
         });
 
-        // سحب الصف من المقبض فقط
-        tbody.querySelectorAll("tr[data-id]").forEach(tr => {
-          const grip = tr.querySelector(".row-grip");
-          grip.addEventListener("mousedown", () => { draggedRowId = tr.dataset.id; });
-          tr.addEventListener("dragstart", (e) => {
-            if (draggedRowId !== tr.dataset.id) { e.preventDefault(); return; }
-          });
-          tr.addEventListener("dragover", (e) => { e.preventDefault(); tr.classList.add("row-drop-target"); });
-          tr.addEventListener("dragleave", () => tr.classList.remove("row-drop-target"));
-          tr.addEventListener("drop", () => {
-            tr.classList.remove("row-drop-target");
-            if (!draggedRowId || draggedRowId === tr.dataset.id) return;
-            pushUndo(rows);
-            const from = rows.findIndex(x => String(x.id) === String(draggedRowId));
-            const to = rows.findIndex(x => String(x.id) === String(tr.dataset.id));
-            if (from > -1 && to > -1) {
-              const [m] = rows.splice(from, 1);
-              rows.splice(to, 0, m);
+        tbody.querySelectorAll("tr[data-ridx]").forEach(tr => {
+          tr.addEventListener("mouseenter", () => {
+            if (!isDraggingRowRange || rowAnchorIdx === null) return;
+            const list = getList();
+            const a = Math.min(rowAnchorIdx, +tr.dataset.ridx);
+            const b = Math.max(rowAnchorIdx, +tr.dataset.ridx);
+            selectedRows = new Set();
+            for (let i = a; i <= b; i++) {
+              if (list[i]) selectedRows.add(String(list[i].id));
             }
-            draggedRowId = null;
-            renderBody();
+            updateBulkBar();
+            paintRows();
+          });
+
+          // سحب صف أو مجموعة صفوف محددة مع موشن
+          tr.addEventListener("dragstart", (e) => {
+            const id = String(tr.dataset.id);
+            if (!selectedRows.has(id)) {
+              selectedRows = new Set([id]);
+              updateBulkBar();
+              paintRows();
+            }
+            const list = getList();
+            draggedRowIds = list.filter(x => selectedRows.has(String(x.id))).map(x => String(x.id));
+            tr.classList.add("row-motion");
+          });
+          tr.addEventListener("dragend", () => {
+            tr.classList.remove("row-motion");
+            tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before","row-drop-after"));
+          });
+          tr.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            const rect = tr.getBoundingClientRect();
+            const after = e.clientY > rect.top + rect.height / 2;
+            tr.classList.toggle("row-drop-after", after);
+            tr.classList.toggle("row-drop-before", !after);
+          });
+          tr.addEventListener("dragleave", () => tr.classList.remove("row-drop-before","row-drop-after"));
+          tr.addEventListener("drop", (e) => {
+            const rect = tr.getBoundingClientRect();
+            const after = e.clientY > rect.top + rect.height / 2;
+            tr.classList.remove("row-drop-before","row-drop-after");
+            if (!draggedRowIds.length) return;
+            const targetId = String(tr.dataset.id);
+            if (draggedRowIds.includes(targetId)) return;
+
+            pushUndo();
+            const moving = rows.filter(r => draggedRowIds.includes(String(r.id)));
+            const remaining = rows.filter(r => !draggedRowIds.includes(String(r.id)));
+            let idx = remaining.findIndex(r => String(r.id) === targetId);
+            if (idx === -1) idx = remaining.length;
+            if (after) idx += 1;
+            remaining.splice(idx, 0, ...moving);
+            rows = remaining;
+            rowOrder = rows.map(r => r.id);
+            saveRowOrder();
+            sortKey = null;
+            draggedRowIds = [];
+            renderAll();
           });
         });
       }
@@ -533,6 +688,16 @@
         tbody.querySelectorAll("td[data-r]").forEach(td => {
           td.classList.toggle("cell-sel", inCellRange(+td.dataset.r, +td.dataset.c));
         });
+      }
+      function paintRows() {
+        tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+          tr.classList.toggle("row-sel", selectedRows.has(String(tr.dataset.id)));
+        });
+      }
+      function updateBulkBar() {
+        const bar = document.getElementById("bulkBar");
+        document.getElementById("bulkCount").textContent = selectedRows.size;
+        bar.classList.toggle("show", selectedRows.size > 1);
       }
 
       function renderHiddenBar() {
@@ -555,48 +720,59 @@
         document.getElementById("cPend").textContent = rows.filter(r => (r.approval_status || "pending") === "pending").length;
         document.getElementById("cApp").textContent = rows.filter(r => r.approval_status === "approved").length;
         document.getElementById("cRej").textContent = rows.filter(r => r.approval_status === "rejected").length;
+        updateBulkBar();
         renderHiddenBar();
         renderHead();
         renderBody();
       }
 
-      function copySelectionAsSingleLine() {
+      function copyExcelRange() {
         const list = getList();
         const vCols = visibleCols();
-        let parts = [];
+        let lines = [];
 
         if (selectedColKey) {
-          parts = list.map(r => singleWordValue(selectedColKey === "created_at" ? fmtDate(r.created_at) : r[selectedColKey]));
+          lines = list.map(r => cleanCellForExcel(selectedColKey === "created_at" ? fmtDate(r.created_at) : r[selectedColKey]));
         } else if (dragCellStart && dragCellEnd) {
           const r0 = Math.min(dragCellStart.r, dragCellEnd.r), r1 = Math.max(dragCellStart.r, dragCellEnd.r);
           const c0 = Math.min(dragCellStart.c, dragCellEnd.c), c1 = Math.max(dragCellStart.c, dragCellEnd.c);
           for (let r = r0; r <= r1; r++) {
+            const row = list[r];
+            if (!row) continue;
+            const cells = [];
             for (let c = c0; c <= c1; c++) {
-              const row = list[r], col = vCols[c];
-              if (row && col) parts.push(singleWordValue(col.key === "created_at" ? fmtDate(row.created_at) : row[col.key]));
+              const col = vCols[c];
+              if (col) cells.push(cleanCellForExcel(col.key === "created_at" ? fmtDate(row.created_at) : row[col.key]));
             }
+            lines.push(cells.join("\t"));
           }
+        } else if (selectedRows.size) {
+          list.filter(r => selectedRows.has(String(r.id))).forEach(r => {
+            lines.push(vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t"));
+          });
         }
-        if (parts.length) navigator.clipboard?.writeText(parts.join(" "));
+
+        if (!lines.length) { showToast("حدد خلايا أو صفوف أولاً"); return; }
+        const text = lines.join("\n");
+        navigator.clipboard?.writeText(text).then(() => showToast("تم النسخ بصيغة إكسل")).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          showToast("تم النسخ بصيغة إكسل");
+        });
       }
 
-      // إجراءات قائمة المثلث
       colMenu.querySelectorAll("[data-act]").forEach(item => {
         item.onclick = () => {
           const act = item.dataset.act;
           const idx = cols.findIndex(c => c.key === menuColKey);
           if (idx === -1) return;
+          pushUndo();
           if (act === "sort-asc") { sortKey = menuColKey; sortDir = 1; }
           if (act === "sort-desc") { sortKey = menuColKey; sortDir = -1; }
           if (act === "move-left" && idx > 0) { const [m] = cols.splice(idx, 1); cols.splice(idx - 1, 0, m); }
           if (act === "move-right" && idx < cols.length - 1) { const [m] = cols.splice(idx, 1); cols.splice(idx + 1, 0, m); }
           if (act === "hide") cols[idx].hidden = true;
-          if (act === "fit") {
-            const vals = rows.map(r => String(menuColKey === "created_at" ? fmtDate(r.created_at) : (r[menuColKey] || "")).length);
-            const maxLen = Math.max(cols[idx].label.length, ...vals, 8);
-            cols[idx].width = Math.min(340, Math.max(76, maxLen * 8 + 26));
-          }
-          if (act === "copy-col") { selectedColKey = menuColKey; copySelectionAsSingleLine(); }
+          if (act === "copy-col") { selectedColKey = menuColKey; copyExcelRange(); }
           saveCols();
           colMenu.classList.remove("open");
           renderAll();
@@ -604,47 +780,126 @@
       });
 
       document.addEventListener("click", () => colMenu.classList.remove("open"));
-      document.addEventListener("mouseup", () => { isDraggingCells = false; });
+      document.addEventListener("mouseup", () => { isDraggingCells = false; isDraggingRowRange = false; });
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
+          if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
           e.preventDefault();
-          copySelectionAsSingleLine();
+          copyExcelRange();
         }
       });
 
       window.setStatus = async (id, st) => {
-        pushUndo(rows);
-        const { error } = await sb.from("students").update({ approval_status: st }).eq("id", id);
+        pushUndo();
+        const payload = { approval_status: st };
+        if (st === "rejected") payload.rejection_reason = REJECT_MSG;
+        else if (st === "approved") payload.rejection_reason = null;
+
+        const { error } = await sb.from("students").update(payload).eq("id", id);
         if (error) { alert("تعذر تحديث الحالة: " + error.message); return; }
-        coloredRowIds.add(id);
+        coloredMap[String(id)] = st;
+        saveColoredMap();
+        showToast(st === "approved" ? "تمت الموافقة وفتح الامتحانات" : st === "rejected" ? "تم الرفض وإرسال تنبيه الدفع" : "تم التحويل لقيد الانتظار");
         load();
       };
+
       window.delRow = async (id) => {
-        if (!confirm("حذف الطالب؟")) return;
-        pushUndo(rows);
+        if (!confirm("حذف الطلب نهائيًا من الداتا بيز والجدول؟")) return;
+        pushUndo();
         const { error } = await sb.from("students").delete().eq("id", id);
         if (error) alert("تعذر الحذف: " + error.message);
-        else load();
+        else { delete coloredMap[String(id)]; saveColoredMap(); load(); }
+      };
+
+      const formModal = document.getElementById("formModal");
+      document.getElementById("openAddBtn").onclick = () => {
+        modalMode = "add"; editingId = null;
+        modalTitle.textContent = "إضافة طلب جديد";
+        fWa.value = fNid.value = fEmail.value = fPass.value = "";
+        fStatus.value = "pending";
+        formModal.classList.add("open");
       };
       window.openEdit = (id) => {
         const r = rows.find(x => String(x.id) === String(id));
         if (!r) return;
-        editingId = r.id;
-        edWa.value = r.whatsapp || ""; edNid.value = r.national_id || "";
-        edEmail.value = r.email || ""; edPass.value = r.raw_password || "";
-        editModal.classList.add("open");
+        modalMode = "edit"; editingId = r.id;
+        modalTitle.textContent = "تعديل بيانات الطالب";
+        fWa.value = r.whatsapp || ""; fNid.value = r.national_id || "";
+        fEmail.value = r.email || ""; fPass.value = r.raw_password || "";
+        fStatus.value = r.approval_status || "pending";
+        formModal.classList.add("open");
       };
-      cancelEdit.onclick = () => editModal.classList.remove("open");
-      saveEdit.onclick = async () => {
-        pushUndo(rows);
-        const { error } = await sb.from("students").update({
-          whatsapp: edWa.value.replace(/\D/g, "").slice(0, 11),
-          national_id: edNid.value.replace(/\D/g, "").slice(0, 14),
-          email: edEmail.value.trim().toLowerCase(),
-          raw_password: edPass.value.trim()
-        }).eq("id", editingId);
-        if (error) alert("تعذر الحفظ: " + error.message);
-        else { editModal.classList.remove("open"); load(); }
+      cancelModal.onclick = () => formModal.classList.remove("open");
+      saveModal.onclick = async () => {
+        const wa = fWa.value.replace(/\D/g, "").slice(0, 11);
+        const nid = fNid.value.replace(/\D/g, "").slice(0, 14);
+        const email = fEmail.value.trim().toLowerCase();
+        const pass = fPass.value.trim();
+        const st = fStatus.value;
+
+        if (!/^01[0-9]{9}$/.test(wa)) { alert("رقم الموبايل يجب أن يكون 11 رقمًا ويبدأ بـ 01."); return; }
+        if (!/^[0-9]{14}$/.test(nid)) { alert("الرقم القومي يجب أن يكون 14 رقمًا."); return; }
+        if (!email) { alert("أدخل البريد الإلكتروني."); return; }
+
+        pushUndo();
+        if (modalMode === "add") {
+          const { data: inserted, error } = await sb.from("students").insert({
+            id: crypto.randomUUID(),
+            whatsapp: wa, national_id: nid, email, raw_password: pass,
+            approval_status: st,
+            rejection_reason: st === "rejected" ? REJECT_MSG : null
+          }).select().single();
+          if (error) { alert("تعذر إضافة الطلب: " + error.message); return; }
+          if (inserted) { coloredMap[String(inserted.id)] = st; saveColoredMap(); }
+          showToast("تمت إضافة الطلب");
+        } else {
+          const { error } = await sb.from("students").update({
+            whatsapp: wa, national_id: nid, email, raw_password: pass,
+            approval_status: st,
+            rejection_reason: st === "rejected" ? REJECT_MSG : null
+          }).eq("id", editingId);
+          if (error) { alert("تعذر حفظ التعديل: " + error.message); return; }
+          coloredMap[String(editingId)] = st; saveColoredMap();
+          showToast("تم حفظ التعديلات");
+        }
+        formModal.classList.remove("open");
+        load();
+      };
+
+      // إجراءات جماعية
+      async function bulkSetStatus(st) {
+        const ids = [...selectedRows];
+        if (!ids.length) return;
+        pushUndo();
+        const payload = { approval_status: st, rejection_reason: st === "rejected" ? REJECT_MSG : null };
+        const { error } = await sb.from("students").update(payload).in("id", ids);
+        if (error) { alert("تعذر التنفيذ الجماعي: " + error.message); return; }
+        ids.forEach(id => { coloredMap[String(id)] = st; });
+        saveColoredMap();
+        showToast("تم تحديث الصفوف المحددة");
+        load();
+      }
+      bulkApprove.onclick = () => bulkSetStatus("approved");
+      bulkReject.onclick = () => bulkSetStatus("rejected");
+      bulkPending.onclick = () => bulkSetStatus("pending");
+      bulkMoveTop.onclick = () => {
+        pushUndo();
+        const moving = rows.filter(r => selectedRows.has(String(r.id)));
+        const rest = rows.filter(r => !selectedRows.has(String(r.id)));
+        rows = [...moving, ...rest];
+        rowOrder = rows.map(r => r.id); saveRowOrder(); sortKey = null;
+        renderAll();
+      };
+      bulkDelete.onclick = async () => {
+        const ids = [...selectedRows];
+        if (!ids.length || !confirm(`حذف ${ids.length} صف نهائيًا؟`)) return;
+        pushUndo();
+        const { error } = await sb.from("students").delete().in("id", ids);
+        if (error) { alert("تعذر الحذف: " + error.message); return; }
+        ids.forEach(id => delete coloredMap[String(id)]);
+        saveColoredMap();
+        selectedRows.clear();
+        load();
       };
 
       document.querySelectorAll(".toolbar [data-f]").forEach(b => b.onclick = () => {
@@ -656,28 +911,38 @@
 
       undoBtn.onclick = () => {
         if (!undoStack.length) return;
-        redoStack.push(JSON.stringify(rows));
-        rows = JSON.parse(undoStack.pop());
+        redoStack.push(JSON.stringify({ rows, rowOrder }));
+        const snap = JSON.parse(undoStack.pop());
+        rows = snap.rows; rowOrder = snap.rowOrder; saveRowOrder();
         renderAll();
       };
       redoBtn.onclick = () => {
         if (!redoStack.length) return;
-        undoStack.push(JSON.stringify(rows));
-        rows = JSON.parse(redoStack.pop());
+        undoStack.push(JSON.stringify({ rows, rowOrder }));
+        const snap = JSON.parse(redoStack.pop());
+        rows = snap.rows; rowOrder = snap.rowOrder; saveRowOrder();
         renderAll();
       };
-      copyBtn.onclick = copySelectionAsSingleLine;
-      clearSelBtn.onclick = () => { dragCellStart = dragCellEnd = null; selectedColKey = null; selectedRows.clear(); renderBody(); };
-      autoFitBtn.onclick = () => {
-        cols.forEach(c => {
-          const maxLen = Math.max(c.label.length, ...rows.map(r => String(c.key === "created_at" ? fmtDate(r.created_at) : (r[c.key] || "")).length), 7);
-          c.width = Math.min(320, Math.max(72, maxLen * 7.5 + 24));
-        });
-        saveCols();
-        renderAll();
+      copyBtn.onclick = copyExcelRange;
+      clearSelBtn.onclick = () => { dragCellStart = dragCellEnd = null; selectedColKey = null; selectedRows.clear(); renderAll(); };
+      resetViewBtn.onclick = () => {
+        cols = DEFAULT_COLS.map(c => ({ ...c }));
+        rowOrder = []; coloredMap = {}; sortKey = null;
+        saveCols(); saveRowOrder(); saveColoredMap();
+        load();
       };
-      resetViewBtn.onclick = () => { cols = DEFAULT_COLS.map(c => ({ ...c })); sortKey = null; saveCols(); renderAll(); };
-      wrapToggleBtn.onclick = () => { wrapText = !wrapText; wrapToggleBtn.textContent = "التفاف النص: " + (wrapText ? "تشغيل" : "إيقاف"); renderBody(); };
+      dupToggleBtn.onclick = () => {
+        highlightDup = !highlightDup;
+        dupToggleBtn.classList.toggle("active", highlightDup);
+        dupToggleBtn.textContent = "تمييز التكرار: " + (highlightDup ? "تشغيل" : "إيقاف");
+        renderBody();
+      };
+      wrapToggleBtn.onclick = () => {
+        wrapText = !wrapText;
+        wrapToggleBtn.classList.toggle("active", wrapText);
+        wrapToggleBtn.textContent = "التفاف النص: " + (wrapText ? "تشغيل" : "إيقاف");
+        renderBody();
+      };
       alignToggleBtn.onclick = () => {
         textAlign = textAlign === "center" ? "right" : textAlign === "right" ? "left" : "center";
         alignToggleBtn.textContent = "محاذاة: " + (textAlign === "center" ? "وسط" : textAlign === "right" ? "يمين" : "يسار");
