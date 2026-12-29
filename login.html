@@ -55,9 +55,10 @@
     .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; line-height: 1.6; }
     .msg.err { color: #fca5a5; }
     .msg.ok { color: #86efac; }
-    .wa-link {
-      display: inline-block; margin-top: 10px; padding: 10px 14px; border-radius: 12px;
-      background: #16a34a; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.9rem;
+    .restore-btn {
+      display: inline-block; margin-top: 10px; padding: 11px 22px; border-radius: 12px;
+      background: #16a34a; color: #fff; text-decoration: none; font-weight: 900; font-size: 0.95rem;
+      border: none; cursor: pointer;
     }
   </style>
 </head>
@@ -186,8 +187,7 @@
       toggleEye.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const currentlyHidden = passEl.type === "password";
-        setPasswordVisible(currentlyHidden);
+        setPasswordVisible(passEl.type === "password");
         passEl.focus();
       });
 
@@ -222,21 +222,46 @@
         }
 
         showMsg("جاري مراجعة بيانات الحساب...", false);
-        const { data, error } = await sb.rpc("lookup_student_recovery", { target_email: email });
-        const student = Array.isArray(data) ? data[0] : data;
 
-        if (error || !student) {
+        // 1) جرّب دالة RPC الآمنة أولاً
+        let student = null;
+        const rpcRes = await sb.rpc("lookup_student_recovery", { target_email: email });
+        if (!rpcRes.error && rpcRes.data) {
+          student = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+        }
+
+        // 2) احتياطيًا لو الدالة مش متفعلة بعد، جرّب قراءة مباشرة من الجدول
+        if (!student) {
+          const tblRes = await sb
+            .from("students")
+            .select("email, whatsapp, raw_password")
+            .ilike("email", email)
+            .maybeSingle();
+          if (!tblRes.error && tblRes.data) {
+            student = tblRes.data;
+          } else if (rpcRes.error && tblRes.error) {
+            showMsg("تعذر التحقق من قاعدة البيانات: " + rpcRes.error.message, true);
+            return;
+          }
+        }
+
+        if (!student) {
           showMsg("البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.", true);
+          return;
+        }
+
+        if (!student.whatsapp) {
+          showMsg("الحساب موجود لكن لا يوجد رقم موبايل مسجل له.", true);
           return;
         }
 
         const phone = toWhatsAppInternational(student.whatsapp);
         const passText = student.raw_password || "غير متوفر";
-        const message = `العميل (${student.email}) الباسوورد الخاص بك هو (${passText})`;
+        const message = `العميل ( ${student.email} ) الباسوورد الخاص بك هو ( ${passText} )`;
         const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
-        showMsg("تم العثور على الحساب. اضغط على الزر لإرسال رسالة فورية على واتساب:", false);
-        waBox.innerHTML = `<a class="wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">إرسال الباسوورد على واتساب (${student.whatsapp})</a>`;
+        showMsg(`تم التحقق — رقم الموبايل: ${student.whatsapp}`, false);
+        waBox.innerHTML = `<a class="restore-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">استعادة</a>`;
       });
 
       submitBtn.addEventListener("click", async () => {
