@@ -176,7 +176,7 @@
 <body>
   <form class="doktor-auth-form" id="studentAuthForm" novalidate>
     <p class="doktor-heading">بوابة ملزمة الدكتور</p>
-    <p class="doktor-sub">سجّل حسابك أو ادخل لمتابعة الاختبارات</p>
+    <p class="doktor-sub">سجّل بياناتك مرة واحدة أو ادخل لمتابعة الاختبارات</p>
 
     <div class="doktor-field">
       <svg class="doktor-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -249,7 +249,7 @@
 
         if (!/^01[0125]\d{8}$/.test(whatsapp)) return { error: "أدخل رقم واتساب مصري صحيح من 11 رقم." };
         if (!/^\d{14}$/.test(nationalId)) return { error: "الرقم القومي يجب أن يكون 14 رقمًا." };
-        if (!email.endsWith("@gmail.com")) return { error: "يرجى إدخال بريد Gmail صحيح." };
+        if (!email.includes("@")) return { error: "يرجى إدخال بريد إلكتروني صحيح." };
         if (password.length < 6) return { error: "كلمة المرور يجب ألا تقل عن 6 أحرف." };
         return { data: { whatsapp, nationalId, email, password } };
       }
@@ -259,7 +259,7 @@
         if (parsed.error) return showMsg(parsed.error, true);
 
         setBusy(true);
-        showMsg("جاري إنشاء الحساب...", false);
+        showMsg("جاري تسجيل بياناتك...", false);
 
         const { whatsapp, nationalId, email, password } = parsed.data;
         const { data, error } = await sb.auth.signUp({
@@ -279,28 +279,28 @@
             whatsapp,
             national_id: nationalId,
             email,
-            status: "new"
+            status: "new",
+            approval_status: "pending"
           }, { onConflict: "id" });
 
-          if (dbErr) {
-            setBusy(false);
-            return showMsg("تم الحساب لكن تعذر حفظ البيانات: " + dbErr.message, true);
-          }
-          showMsg("تم التسجيل وحفظ بياناتك بنجاح! جاري التحويل...", false);
-          setTimeout(() => { window.location.href = "./index.html"; }, 800);
-        } else {
           setBusy(false);
-          showMsg("تم إنشاء الحساب! فعّل بريدك من Gmail ثم سجل الدخول.", false);
+          if (dbErr) {
+            return showMsg("تم إنشاء الحساب لكن تعذر حفظ البيانات: " + dbErr.message, true);
+          }
+
+          showMsg("تم تسجيل بياناتك بنجاح! حسابك الآن قيد المراجعة لحين موافقة الإدارة.", false);
+          return;
         }
+
+        setBusy(false);
+        showMsg("تم إنشاء الحساب، لكن تأكيد البريد ما زال مفعّلًا في Supabase. عطّل Confirm email من لوحة Supabase.", true);
       });
 
       loginBtn.addEventListener("click", async () => {
         const email = document.getElementById("email").value.trim().toLowerCase();
         const password = document.getElementById("password").value;
-        const whatsapp = document.getElementById("whatsapp").value.replace(/\D/g, "").trim();
-        const nationalId = document.getElementById("nationalId").value.replace(/\D/g, "").trim();
 
-        if (!email || !password) return showMsg("أدخل الجيميل وكلمة المرور.", true);
+        if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true);
 
         setBusy(true);
         showMsg("جاري تسجيل الدخول...", false);
@@ -311,21 +311,33 @@
           return showMsg(error.message || "بيانات الدخول غير صحيحة.", true);
         }
 
-        // لو الطالب كتب واتساب ورقم قومي وقت الدخول نحدّث صفه إن وجد
-        if (data.user && /^01[0125]\d{8}$/.test(whatsapp) && /^\d{14}$/.test(nationalId)) {
-          await sb.from("students").upsert({
-            id: data.user.id,
-            whatsapp,
-            national_id: nationalId,
-            email: data.user.email
-          }, { onConflict: "id" });
+        const userEmail = (data.user?.email || "").toLowerCase();
+        if (userEmail === ADMIN_EMAIL.toLowerCase()) {
+          showMsg("تم دخول الإدارة بنجاح! جاري التحويل...", false);
+          setTimeout(() => { window.location.href = "./dashboard.html"; }, 600);
+          return;
         }
 
-        const isAdmin = (data.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-        showMsg("تم تسجيل الدخول بنجاح! جاري التحويل...", false);
-        setTimeout(() => {
-          window.location.href = isAdmin ? "./dashboard.html" : "./index.html";
-        }, 700);
+        const { data: studentRow, error: rowErr } = await sb
+          .from("students")
+          .select("approval_status")
+          .eq("id", data.user.id)
+          .maybeSingle();
+
+        setBusy(false);
+        if (rowErr) {
+          return showMsg("تعذر التحقق من حالة الحساب: " + rowErr.message, true);
+        }
+
+        const state = studentRow?.approval_status || "pending";
+        if (state === "approved") {
+          showMsg("تم قبول حسابك! جاري تحويلك للبوابة...", false);
+          setTimeout(() => { window.location.href = "./index.html"; }, 600);
+        } else if (state === "rejected") {
+          showMsg("تم رفض طلب الدخول لهذا الحساب. تواصل مع الإدارة عبر واتساب.", true);
+        } else {
+          showMsg("حسابك ما زال قيد المراجعة من الإدارة.", false);
+        }
       });
 
       forgotBtn.addEventListener("click", async () => {
