@@ -1,6 +1,3 @@
-ده كود **`index.html`** الكامل بعد كل التعديلات: فحص الجلسة (`getSession()`)، التحقق من `approval_status` (`pending` / `approved` / `rejected`) من جدول `students` في Supabase، زر سريع للوحة الإدارة للأدمن (`admin0100500500@gmail.com`)، وكروت الاختبارات المربعة السبعة بدون مبدل الشعار المحلي.
-
-```html
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
@@ -339,7 +336,7 @@
         return;
       }
 
-      const email = (session.user.email || "").toLowerCase();
+      const email = (session.user.email || "").trim().toLowerCase();
       userEmailLabel.textContent = email;
 
       if (email === ADMIN_EMAIL.toLowerCase()) {
@@ -371,5 +368,3 @@
   </script>
 </body>
 </html>
-
-```
