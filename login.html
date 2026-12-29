@@ -29,11 +29,13 @@
     }
     input:focus { border-color: #ffd166; }
     input.ltr { direction: ltr; text-align: left; }
-    .pass-wrap { position: relative; }
-    .pass-wrap input { padding-left: 44px; direction: ltr; text-align: left; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-left: 46px; direction: ltr; text-align: left; }
     .toggle-eye {
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: #ffd166; cursor: pointer; font-size: 1.15rem; padding: 4px;
+      z-index: 3; background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.35);
+      border-radius: 8px; color: #ffd166; cursor: pointer; font-size: 1rem;
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
     }
     .signup-fields { display: none; border-top: 1px dashed rgba(255,209,102,0.3); padding-top: 12px; margin-top: 6px; }
     .signup-fields.show { display: block; }
@@ -50,9 +52,13 @@
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .links { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-top: 8px; }
     .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
-    .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; }
+    .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; line-height: 1.6; }
     .msg.err { color: #fca5a5; }
     .msg.ok { color: #86efac; }
+    .wa-link {
+      display: inline-block; margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      background: #16a34a; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
@@ -107,6 +113,7 @@
     </div>
 
     <div id="msgBox" class="msg"></div>
+    <div id="waBox" style="text-align:center;"></div>
   </div>
 
   <script>
@@ -128,6 +135,7 @@
       const toggleEye = document.getElementById("toggleEye");
       const formTitle = document.getElementById("formTitle");
       const msgBox = document.getElementById("msgBox");
+      const waBox = document.getElementById("waBox");
 
       let isSignup = false;
 
@@ -169,15 +177,30 @@
         return "";
       }
 
-      toggleEye.addEventListener("click", () => {
-        const isPass = passEl.type === "password";
-        passEl.type = isPass ? "text" : "password";
-        toggleEye.textContent = isPass ? "🙈" : "👁️";
+      function setPasswordVisible(visible) {
+        passEl.setAttribute("type", visible ? "text" : "password");
+        toggleEye.textContent = visible ? "🙈" : "👁️";
+        toggleEye.setAttribute("aria-pressed", String(visible));
+      }
+
+      toggleEye.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const currentlyHidden = passEl.type === "password";
+        setPasswordVisible(currentlyHidden);
+        passEl.focus();
       });
 
       function showMsg(text, isErr) {
         msgBox.textContent = text;
         msgBox.className = "msg " + (isErr ? "err" : "ok");
+      }
+
+      function toWhatsAppInternational(mobile) {
+        const digits = (mobile || "").replace(/\D/g, "");
+        if (digits.startsWith("20")) return digits;
+        if (digits.startsWith("0")) return "2" + digits;
+        return "20" + digits;
       }
 
       switchModeBtn.addEventListener("click", () => {
@@ -187,17 +210,40 @@
         switchModeBtn.textContent = isSignup ? "لدي حساب بالفعل (دخول)" : "إنشاء حساب جديد";
         formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "تسجيل الدخول للمنصة";
         showMsg("", false);
+        waBox.innerHTML = "";
       });
 
       forgotBtn.addEventListener("click", async () => {
+        waBox.innerHTML = "";
         const email = emailEl.value.trim().toLowerCase();
-        if (!email) { showMsg("اكتب بريدك الإلكتروني أولاً.", true); return; }
-        const { error } = await sb.auth.resetPasswordForEmail(email);
-        if (error) showMsg(error.message, true);
-        else showMsg("تم إرسال رابط استعادة كلمة المرور على بريدك.", false);
+        if (!email) {
+          showMsg("اكتب بريدك الإلكتروني أولاً للتحقق منه.", true);
+          return;
+        }
+
+        showMsg("جاري مراجعة بيانات الحساب...", false);
+        const { data: student, error } = await sb
+          .from("students")
+          .select("email, whatsapp, raw_password")
+          .eq("email", email)
+          .maybeSingle();
+
+        if (error || !student) {
+          showMsg("البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.", true);
+          return;
+        }
+
+        const phone = toWhatsAppInternational(student.whatsapp);
+        const passText = student.raw_password || "غير متوفر";
+        const message = `العميل (${student.email}) الباسوورد الخاص بك هو (${passText})`;
+        const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        showMsg("تم العثور على الحساب. اضغط على الزر لإرسال رسالة فورية على واتساب:", false);
+        waBox.innerHTML = `<a class="wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">إرسال الباسوورد على واتساب (${student.whatsapp})</a>`;
       });
 
       submitBtn.addEventListener("click", async () => {
+        waBox.innerHTML = "";
         const email = emailEl.value.trim().toLowerCase();
         const password = passEl.value;
 
@@ -219,7 +265,12 @@
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           submitBtn.disabled = false;
           if (error) {
-            showMsg(error.message === "Invalid login credentials" ? "الإيميل أو كلمة المرور غير صحيحة." : error.message, true);
+            showMsg(
+              error.message === "Invalid login credentials"
+                ? "البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب."
+                : error.message,
+              true
+            );
             return;
           }
           const userEmail = (data.user.email || email).trim().toLowerCase();
