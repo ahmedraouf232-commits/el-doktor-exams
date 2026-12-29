@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================
-       Design Tokens & Portal Backdrop
-       ========================================================== */
     :root {
       --bg-deep: #07142b;
       --bg-mid: #102d5c;
@@ -41,9 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* ==========================================================
-       Keyframes: Slow Blink & Slow Card Breathing
-       ========================================================== */
     @keyframes slowBlink {
       0%, 100% {
         opacity: 1;
@@ -71,9 +65,6 @@
       padding: calc(20px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
     }
 
-    /* ==========================================================
-       Hero Banner
-       ========================================================== */
     .hero {
       text-align: center;
       background: var(--glass);
@@ -114,16 +105,16 @@
       font-weight: 700;
     }
 
-    /* ==========================================================
-       Ordered Cards Grid (2 Columns)
-       ========================================================== */
+    /* شبكة 6 أعمدة: كل كارت ياخد 3 أعمدة (صفين)، والكارت السابع ياخد العمودين الأوسطين */
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 14px;
     }
 
     .exam-card {
+      grid-column: span 3;
+      aspect-ratio: 1 / 1;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -133,14 +124,17 @@
       text-decoration: none;
       color: #ffffff;
       border-radius: 22px;
-      padding: 22px 14px 18px;
-      min-height: 176px;
+      padding: 18px 14px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       animation: slowPulse 4.5s ease-in-out infinite;
       transition: box-shadow 0.25s ease, border-color 0.25s ease, filter 0.25s ease;
       touch-action: manipulation;
+    }
+
+    .exam-card:last-child {
+      grid-column: 2 / span 4;
     }
 
     .exam-card::before {
@@ -220,60 +214,6 @@
       filter: saturate(0.88);
     }
 
-    /* ==========================================================
-       Optional Local Logo Swapper Panel
-       ========================================================== */
-    .swap-panel {
-      margin-top: 20px;
-      background: var(--glass);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 14px 16px;
-      backdrop-filter: blur(12px);
-    }
-
-    .swap-panel summary {
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--gold-soft);
-      list-style: none;
-    }
-
-    .swap-grid {
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-
-    .swap-item {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-    }
-
-    .swap-item input[type="file"] {
-      font-size: 0.74rem;
-      color: var(--text-dim);
-      width: 100%;
-    }
-
-    .swap-status {
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: #86efac;
-      min-height: 1.2em;
-    }
-
-    /* ==========================================================
-       Bottom WhatsApp Bar
-       ========================================================== */
     .wa-bar {
       position: fixed;
       left: 0;
@@ -308,35 +248,11 @@
       font-size: 0.92rem;
     }
 
-    .toast-msg {
-      position: fixed;
-      left: 50%;
-      bottom: 72px;
-      transform: translateX(-50%) translateY(16px);
-      background: rgba(9, 25, 52, 0.96);
-      color: #fff;
-      border: 1.5px solid var(--gold);
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 60;
-      white-space: nowrap;
-    }
-
-    .toast-msg.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
     @media (max-width: 440px) {
       .grid { gap: 10px; }
-      .exam-card { min-height: 158px; padding: 18px 10px 14px; border-radius: 18px; }
-      .logo-frame { width: 68px; height: 68px; border-radius: 18px; }
-      .card-title { font-size: 0.98rem; }
+      .exam-card { padding: 14px 10px; border-radius: 18px; }
+      .logo-frame { width: 64px; height: 64px; border-radius: 18px; }
+      .card-title { font-size: 0.96rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -365,7 +281,7 @@
       <!-- 2. Excel -->
       <a class="exam-card card-excel is-coming-soon" href="./EXCEL.html" data-key="excel" data-coming-soon="true">
         <div class="logo-frame">
-          <img id="logo-excel" alt="شعار Excel" src="./excel.webp" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2246%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2212%22%20fill%3D%22%2316a34a%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2218%22%20width%3D%2234%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%234ade80%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2241%22%20width%3D%2234%20height%3D%2223%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2264%22%20width%3D%2234%20height%3D%2223%22%20fill%3D%22%2315803d%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2287%22%20width%3D%2234%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%2314532d%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23146c3e%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M32%2051%20L56%2077%20M56%2051%20L32%2077%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" />
+          <img id="logo-excel" alt="شعار Excel" src="./excel.webp" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2246%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2212%22%20fill%3D%22%2316a34a%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2218%22%20width%3D%2234%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%234ade80%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2241%22%20width%3D%2234%20height%3D%2223%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2264%22%20width%3D%2234%20height%3D%2223%22%20fill%3D%22%2315803d%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2287%22%20width%3D%2234%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%2314532d%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23146c3e%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M32%2051%20L56%2077%20M56%2051%20L32%2077%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" />
         </div>
         <div class="card-title">Excel</div>
         <div class="card-sub">مايكروسوفت إكسل</div>
@@ -374,7 +290,7 @@
       <!-- 3. PowerPoint -->
       <a class="exam-card card-powerpoint" href="./POWER.html" data-key="powerpoint">
         <div class="logo-frame">
-          <img id="logo-powerpoint" alt="شعار PowerPoint" src="./powerpoint.webp" data-fallback="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2244%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23d95b26%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M78%2036%20A26%2026%200%201%201%2055%2074%20L78%2062%20Z%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2262%22%20y%3D%2292%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23c43e1c%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M35%2079%20V49%20H47%20C54%2049%2058%2053%2058%2059%20C58%2065%2054%2069%2047%2069%20H41%20V79%20Z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
+          <img id="logo-powerpoint" alt="شعار PowerPoint" src="./powerpoint.webp" data-fallback="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2244%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23d95b26%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M78%2036%20A26%2026%200%201%201%2055%2074%20L78%2062%20Z%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2262%20y%3D%2292%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2216%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23c43e1c%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M35%2079%20V49%20H47%20C54%2049%2058%2053%2058%2059%20C58%2065%2054%2069%2047%2069%20H41%20V79%20Z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
         </div>
         <div class="card-title">PowerPoint</div>
         <div class="card-sub">بوربوينت</div>
@@ -383,7 +299,7 @@
       <!-- 4. Mobile Apps -->
       <a class="exam-card card-mobile" href="./MOBILE.html" data-key="mobile">
         <div class="logo-frame">
-          <img id="logo-mobile" alt="شعار تطبيقات الهاتف المحمول" src="./mobile.png" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2242%22%20y%3D%2216%22%20width%3D%2244%22%20height%3D%2296%22%20rx%3D%2210%22%20fill%3D%22%231e293b%22%20stroke%3D%22%235a45d6%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2247%22%20y%3D%2224%22%20width%3D%2234%22%20height%3D%2274%22%20rx%3D%224%22%20fill%3D%22%23f8fafc%22/%3E%3Crect%20x%3D%2251%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3Crect%20x%3D%2266%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%238b5cf6%22/%3E%3Crect%20x%3D%2251%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%3D%2266%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23f59e0b%22/%3E%3Crect%20x%3D%2251%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23ef4444%22/%3E%3Crect%20x%3D%2266%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2306b6d4%22/%3E%3Ccircle%20cx%3D%2228%22%20y%3D%2244%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2228%20y%3D%2284%22%20r%3D%227.5%22%20fill%3D%22%23ef4444%22/%3E%3Ccircle%20cx%3D%22100%22%20y%3D%2254%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%3D%22100%22%20y%3D%2285%22%20r%3D%227.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E" />
+          <img id="logo-mobile" alt="شعار تطبيقات الهاتف المحمول" src="./mobile.png" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2242%22%20y%3D%2216%22%20width%3D%2244%22%20height%3D%2296%22%20rx%3D%2210%22%20fill%3D%22%231e293b%22%20stroke%3D%22%235a45d6%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2247%22%20y%3D%2224%22%20width%3D%2234%22%20height%3D%2274%22%20rx%3D%224%22%20fill%3D%22%23f8fafc%22/%3E%3Crect%20x%3D%2251%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3Crect%20x%3D%2266%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%238b5cf6%22/%3E%3Crect%20x%3D%2251%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%3D%2266%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23f59e0b%22/%3E%3Crect%20x%3D%2251%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23ef4444%22/%3E%3Crect%20x%3D%2266%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2306b6d4%22/%3E%3Ccircle%20cx%3D%2228%20y%3D%2244%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2228%20y%3D%2284%22%20r%3D%227.5%22%20fill%3D%22%23ef4444%22/%3E%3Ccircle%20cx%3D%22100%20y%3D%2254%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%3D%22100%20y%3D%2285%22%20r%3D%227.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E" />
         </div>
         <div class="card-title">تطبيقات الهاتف المحمول</div>
         <div class="card-sub">Mobile Apps</div>
@@ -392,7 +308,7 @@
       <!-- 5. IT Basics -->
       <a class="exam-card card-it" href="./IT.html" data-key="it">
         <div class="logo-frame">
-          <img id="logo-it" alt="شعار أساسيات IT" src="./it.png" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%2244%22%20fill%3D%22%230f172a%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2239%22%20y%3D%2240%22%20width%3D%2250%22%20height%3D%2234%22%20rx%3D%225%22%20fill%3D%22%230ea5e9%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%222%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M31%2079%20H97%20L102%2087%20H26%20Z%22%20fill%3D%22%2338bdf8%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2241%22%20r%3D%228%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%2243%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2289%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%2089%22%20cy%3D%2289%22%20r%3D%228%22%20fill%3D%22%23ef4444%22/%3E%3C/svg%3E" />
+          <img id="logo-it" alt="شعار أساسيات IT" src="./it.png" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%2244%22%20fill%3D%22%230f172a%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2239%20y%3D%2240%22%20width%3D%2250%22%20height%3D%2234%22%20rx%3D%225%22%20fill%3D%22%230ea5e9%22/%3E%3Crect%20x%3D%2244%20y%3D%2245%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%222%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M31%2079%20H97%20L102%2087%20H26%20Z%22%20fill%3D%22%2338bdf8%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2241%22%20r%3D%228%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2291%20y%3D%2243%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2239%20y%3D%2289%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%3D%2289%20y%3D%2289%22%20r%3D%228%22%20fill%3D%22%23ef4444%22/%3E%3C/svg%3E" />
         </div>
         <div class="card-title">أساسيات IT</div>
         <div class="card-sub">IT Basics</div>
@@ -410,22 +326,13 @@
       <!-- 7. Cyber Security -->
       <a class="exam-card card-security is-coming-soon" href="./SECURITY.html" data-key="security" data-coming-soon="true">
         <div class="logo-frame">
-          <img id="logo-security" alt="شعار الأمن السيبراني" src="./security.webp" data-fallback="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cg%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22%231e3a8a%22%3E%3Cline%20x1%3D%2264%22%20y1%3D%2222%22%20x2%3D%2264%22%20y2%3D%2236%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2220%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2264%22%20y1%3D%2292%22%20x2%3D%2264%22%20y2%3D%22106%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%22108%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2030%20L48%2040%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2030%20L80%2040%22/%3E%3Ccircle%20cx%3D%2292%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2098%20L48%2088%22/%3E%3Ccircle%20cx%3D%2236%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2098%20L80%2088%22/%3E%3Ccircle%20cx%3D%2292%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2224%22%20y1%3D%2256%22%20x2%3D%2239%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2224%22%20y1%3D%2272%22%20x2%3D%2239%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2272%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%20y1%3D%2256%22%20x2%3D%22104%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%20y1%3D%2272%22%20x2%3D%22104%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2272%22%20r%3D%225%22/%3E%3C/g%3E%3Cpath%20d%3D%22M64%2034%20L90%2045%20V66%20C90%2084%2078%2095%2064%20100%20C50%2095%2038%2084%2038%2066%20V45%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2326b6c4%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2260%22%20r%3D%226%22%20fill%3D%22%231e3a8a%22/%3E%3Cpath%20d%3D%22M60%2064%20H68%20L71%2077%20H57%20Z%22%20fill%3D%22%231e3a8a%22/%3E%3C/svg%3E" />
+          <img id="logo-security" alt="شعار الأمن السيبراني" src="./security.webp" data-fallback="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cg%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22%231e3a8a%22%3E%3Cline%20x1%3D%2264%22%20y1%3D%2222%22%20x2%3D%2264%22%20y2%3D%2236%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2220%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2264%22%20y1%3D%2292%22%20x2%3D%2264%22%20y2%3D%22106%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%22108%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2030%20L48%2040%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2030%20L80%2040%22/%3E%3Ccircle%20cx%3D%2292%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2098%20L48%2088%22/%3E%3Ccircle%20cx%3D%2236%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2098%20L80%2088%22/%3E%3Ccircle%20cx%3D%2292%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2224%22%20y1%3D%2256%22%20x2%3D%2239%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%2222%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2224%20y1%3D%2272%22%20x2%3D%2239%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%2222%20cy%3D%2272%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%20y1%3D%2256%22%20x2%3D%22104%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%20y1%3D%2272%22%20x2%3D%22104%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2272%22%20r%3D%225%22/%3E%3C/g%3E%3Cpath%20d%3D%22M64%2034%20L90%2045%20V66%20C90%2084%2078%2095%2064%20100%20C50%2095%2038%2084%2038%2066%20V45%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2326b6c4%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2260%22%20r%3D%226%22%20fill%3D%22%231e3a8a%22/%3E%3Cpath%20d%3D%22M60%2064%20H68%20L71%2077%20H57%20Z%22%20fill%3D%22%231e3a8a%22/%3E%3C/svg%3E" />
         </div>
         <div class="card-title">الأمن السيبراني</div>
         <div class="card-sub">Cyber Security</div>
       </a>
     </section>
-
-    <!-- Local Logo Swapper -->
-    <details class="swap-panel">
-      <summary>تبديل شعارات البطاقات محليًا (PNG / SVG / JPG)</summary>
-      <div class="swap-grid" id="swapGrid"></div>
-      <div class="swap-status" id="swapStatus"></div>
-    </details>
   </main>
-
-  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
   <footer class="wa-bar">
     <strong>تواصل واتساب</strong>
@@ -434,64 +341,14 @@
 
   <script>
     (function () {
-      const items = [
-        { key: "word", label: "Word" },
-        { key: "excel", label: "Excel" },
-        { key: "powerpoint", label: "PowerPoint" },
-        { key: "mobile", label: "تطبيقات الهاتف" },
-        { key: "it", label: "أساسيات IT" },
-        { key: "web", label: "البحث على الويب" },
-        { key: "security", label: "الأمن السيبراني" }
-      ];
-
-      const swapGrid = document.getElementById("swapGrid");
-      const swapStatus = document.getElementById("swapStatus");
-      const activeObjectUrls = [];
-
-      items.forEach(({ key, label }) => {
-        const img = document.getElementById(`logo-${key}`);
-        if (img) {
-          const fallbackSrc = img.getAttribute("data-fallback");
-          img.addEventListener("error", () => {
-            if (fallbackSrc && img.src !== fallbackSrc) {
-              img.src = fallbackSrc;
-            }
-          }, { once: true });
-        }
-
-        const box = document.createElement("div");
-        box.className = "swap-item";
-
-        const title = document.createElement("span");
-        title.textContent = label;
-        title.style.fontWeight = "800";
-
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = "image/png,image/jpeg,image/webp,image/svg+xml";
-
-        input.addEventListener("change", () => {
-          const file = input.files && input.files[0];
-          const targetImg = document.getElementById(`logo-${key}`);
-          if (!file || !targetImg) return;
-          try {
-            const url = URL.createObjectURL(file);
-            activeObjectUrls.push(url);
-            targetImg.src = url;
-            swapStatus.textContent = `تم تحديث شعار ${label} محليًا (${file.name}).`;
-          } catch (_) {
-            swapStatus.textContent = "تعذر تحميل الملف المختار.";
+      document.querySelectorAll(".logo-frame img").forEach((img) => {
+        const fallbackSrc = img.getAttribute("data-fallback");
+        if (!fallbackSrc) return;
+        img.addEventListener("error", () => {
+          if (img.src !== fallbackSrc) {
+            img.src = fallbackSrc;
           }
-        });
-
-        box.append(title, input);
-        swapGrid.appendChild(box);
-      });
-
-      window.addEventListener("beforeunload", () => {
-        while (activeObjectUrls.length) {
-          URL.revokeObjectURL(activeObjectUrls.pop());
-        }
+        }, { once: true });
       });
     })();
   </script>
