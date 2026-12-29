@@ -210,3 +210,66 @@
         } else {
           localStorage.removeItem("dr_saved_email");
           localStorage.removeItem("dr_saved_pass");
+        }
+
+        submitBtn.disabled = true;
+
+        if (!isSignup) {
+          showMsg("جاري تسجيل الدخول...", false);
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          submitBtn.disabled = false;
+          if (error) {
+            showMsg(error.message === "Invalid login credentials" ? "الإيميل أو كلمة المرور غير صحيحة." : error.message, true);
+            return;
+          }
+          const userEmail = (data.user.email || email).trim().toLowerCase();
+          window.location.replace(userEmail === ADMIN_EMAIL ? "./dashboard.html" : "./index.html");
+          return;
+        }
+
+        const wa = waEl.value.trim();
+        const nid = nidEl.value.trim();
+        const waError = validateEgyptianMobile(wa);
+        if (waError) {
+          submitBtn.disabled = false;
+          waEl.focus();
+          showMsg(waError, true);
+          return;
+        }
+        if (!/^[0-9]{14}$/.test(nid)) {
+          submitBtn.disabled = false;
+          nidEl.focus();
+          showMsg("الرقم القومي يجب أن يكون 14 رقمًا بالضبط.", true);
+          return;
+        }
+
+        showMsg("جاري إنشاء الحساب...", false);
+        const { data: signData, error: signErr } = await sb.auth.signUp({ email, password });
+        if (signErr) {
+          submitBtn.disabled = false;
+          showMsg(signErr.message, true);
+          return;
+        }
+
+        if (signData.user) {
+          const { error: insErr } = await sb.from("students").insert({
+            id: signData.user.id,
+            email,
+            whatsapp: wa,
+            national_id: nid,
+            raw_password: password,
+            approval_status: "pending"
+          });
+          if (insErr && !insErr.message.includes("duplicate")) {
+            submitBtn.disabled = false;
+            showMsg("تم إنشاء الحساب لكن تعذر حفظ البيانات: " + insErr.message, true);
+            return;
+          }
+        }
+
+        window.location.replace("./index.html");
+      });
+    })();
+  </script>
+</body>
+</html>
