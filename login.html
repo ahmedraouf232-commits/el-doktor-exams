@@ -29,6 +29,18 @@
     }
     input:focus { border-color: #ffd166; }
     input.ltr { direction: ltr; text-align: left; }
+
+    /* منع اللون الأبيض مع الإكمال التلقائي في المتصفح */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #07142b inset !important;
+      -webkit-text-fill-color: #ffffff !important;
+      caret-color: #ffd166 !important;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+
     .pass-wrap { position: relative; display: flex; align-items: center; }
     .pass-wrap input { padding-left: 46px; direction: ltr; text-align: left; }
     .toggle-eye {
@@ -91,13 +103,22 @@
           minlength="11"
           pattern="01[0-9]{9}"
           inputmode="numeric"
-          autocomplete="tel-national"
+          autocomplete="off"
           placeholder="01012345678"
         />
       </div>
       <div class="field">
         <label for="nationalId">الرقم القومي (14 رقم)</label>
-        <input id="nationalId" type="text" class="ltr" maxlength="14" inputmode="numeric" placeholder="29901010101010" />
+        <input
+          id="nationalId"
+          name="nid_field"
+          type="text"
+          class="ltr"
+          maxlength="14"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="29901010101010"
+        />
       </div>
     </div>
 
@@ -147,6 +168,46 @@
 
       function normalizeDigits(val) {
         return (val || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+      }
+
+      function translateError(rawMsg, contextText) {
+        const msg = String(rawMsg || "").toLowerCase();
+        const ctx = String(contextText || "").toLowerCase();
+
+        if (msg.includes("invalid login credentials")) {
+          return "البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.";
+        }
+        if (msg.includes("user already registered") || msg.includes("already registered") || msg.includes("email already")) {
+          return "هذا الجيميل مستخدم بالفعل، سجل دخول أو استخدم نسيت كلمة المرور.";
+        }
+        if (msg.includes("password should be at least")) {
+          return "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+        }
+        if (msg.includes("unable to validate email address") || msg.includes("invalid email")) {
+          return "صيغة البريد الإلكتروني غير صحيحة، تأكد من كتابة الجيميل بشكل صحيح.";
+        }
+        if (msg.includes("rate limit") || msg.includes("too many requests")) {
+          return "تمت محاولات كثيرة في وقت قصير، انتظر قليلًا ثم حاول مرة أخرى.";
+        }
+        if (msg.includes("duplicate key") || msg.includes("unique constraint")) {
+          if (msg.includes("national_id") || ctx.includes("national_id")) {
+            return "الرقم القومي مستخدم بالفعل بحساب آخر.";
+          }
+          if (msg.includes("whatsapp") || msg.includes("phone") || ctx.includes("whatsapp")) {
+            return "رقم الموبايل مستخدم بالفعل بحساب آخر.";
+          }
+          if (msg.includes("email") || ctx.includes("email")) {
+            return "هذا الجيميل مستخدم بالفعل بحساب آخر.";
+          }
+          return "هذه البيانات مستخدمة بالفعل في النظام.";
+        }
+        if (msg.includes("row-level security") || msg.includes("permission denied")) {
+          return "تعذر حفظ البيانات بسبب صلاحيات قاعدة البيانات، تواصل مع الإدارة.";
+        }
+        if (msg.includes("failed to fetch") || msg.includes("network")) {
+          return "تعذر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى.";
+        }
+        return "حدث خطأ غير متوقع، حاول مرة أخرى أو تواصل مع الإدارة.";
       }
 
       waEl.addEventListener("beforeinput", (e) => {
@@ -223,14 +284,12 @@
 
         showMsg("جاري مراجعة بيانات الحساب...", false);
 
-        // 1) جرّب دالة RPC الآمنة أولاً
         let student = null;
         const rpcRes = await sb.rpc("lookup_student_recovery", { target_email: email });
         if (!rpcRes.error && rpcRes.data) {
           student = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
         }
 
-        // 2) احتياطيًا لو الدالة مش متفعلة بعد، جرّب قراءة مباشرة من الجدول
         if (!student) {
           const tblRes = await sb
             .from("students")
@@ -240,7 +299,7 @@
           if (!tblRes.error && tblRes.data) {
             student = tblRes.data;
           } else if (rpcRes.error && tblRes.error) {
-            showMsg("تعذر التحقق من قاعدة البيانات: " + rpcRes.error.message, true);
+            showMsg("تعذر التحقق من قاعدة البيانات الآن، حاول مرة أخرى.", true);
             return;
           }
         }
@@ -287,12 +346,7 @@
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           submitBtn.disabled = false;
           if (error) {
-            showMsg(
-              error.message === "Invalid login credentials"
-                ? "البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب."
-                : error.message,
-              true
-            );
+            showMsg(translateError(error.message, "login"), true);
             return;
           }
           const userEmail = (data.user.email || email).trim().toLowerCase();
@@ -316,11 +370,33 @@
           return;
         }
 
+        showMsg("جاري التحقق من البيانات...", false);
+        const { data: existingRows, error: dupErr } = await sb
+          .from("students")
+          .select("email, whatsapp, national_id")
+          .or(`email.eq.${email},whatsapp.eq.${wa},national_id.eq.${nid}`)
+          .limit(1);
+
+        if (!dupErr && Array.isArray(existingRows) && existingRows.length > 0) {
+          const hit = existingRows[0];
+          submitBtn.disabled = false;
+          if ((hit.email || "").toLowerCase() === email) {
+            showMsg("هذا الجيميل مستخدم بالفعل، سجل دخول أو استخدم نسيت كلمة المرور.", true);
+          } else if (hit.national_id === nid) {
+            showMsg("الرقم القومي مستخدم بالفعل بحساب آخر.", true);
+          } else if (hit.whatsapp === wa) {
+            showMsg("رقم الموبايل مستخدم بالفعل بحساب آخر.", true);
+          } else {
+            showMsg("هذه البيانات مستخدمة بالفعل في النظام.", true);
+          }
+          return;
+        }
+
         showMsg("جاري إنشاء الحساب...", false);
         const { data: signData, error: signErr } = await sb.auth.signUp({ email, password });
         if (signErr) {
           submitBtn.disabled = false;
-          showMsg(signErr.message, true);
+          showMsg(translateError(signErr.message, "email"), true);
           return;
         }
 
@@ -333,9 +409,9 @@
             raw_password: password,
             approval_status: "pending"
           });
-          if (insErr && !insErr.message.includes("duplicate")) {
+          if (insErr) {
             submitBtn.disabled = false;
-            showMsg("تم إنشاء الحساب لكن تعذر حفظ البيانات: " + insErr.message, true);
+            showMsg(translateError(insErr.message, `${insErr.details || ""} ${insErr.hint || ""}`), true);
             return;
           }
         }
