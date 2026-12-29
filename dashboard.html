@@ -66,12 +66,11 @@
     .letter-row th {
       background: #e2e8f0; color: #0f172a; font-size: 0.78rem; font-weight: 900;
       padding: 4px 6px; border-bottom: 1.5px solid #64748b; border-right: 1.5px solid #64748b;
-      position: sticky; top: 0; z-index: 24; cursor: grab; transition: transform .15s ease, background .15s ease;
+      position: sticky; top: 0; z-index: 24; cursor: grab;
     }
     .letter-row th:active { cursor: grabbing; }
-    .letter-row th.drag-motion { transform: translateY(-2px) scale(1.03); background: #bfdbfe; z-index: 40; }
-    .letter-row th.drop-before { box-shadow: inset -3px 0 0 #2563eb; }
-    .letter-row th.drop-after { box-shadow: inset 3px 0 0 #2563eb; }
+    .letter-row th.col-drop-before { box-shadow: inset -4px 0 0 #2563eb; }
+    .letter-row th.col-drop-after { box-shadow: inset 4px 0 0 #2563eb; }
     .letter-resizer {
       position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
       cursor: col-resize; z-index: 35;
@@ -83,12 +82,13 @@
       padding: 5px 6px; border-bottom: 2px solid #334155; border-right: 1.5px solid #475569;
       position: sticky; top: 28px; z-index: 20;
     }
+    th.col-drop-col-before { border-right: 4px solid #38bdf8 !important; }
+    th.col-drop-col-after { border-left: 4px solid #38bdf8 !important; }
 
     td {
       border-right: 1.5px solid #94a3b8; border-bottom: 1.5px solid #94a3b8;
       padding: 4px 6px; text-align: center; font-size: var(--font-size);
       vertical-align: middle; position: relative; background: #fff;
-      transition: background .15s ease;
     }
     td.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     td.wrap-on { white-space: normal; word-break: break-word; line-height: 1.35; }
@@ -100,7 +100,7 @@
     .letter-row .st-0, .letter-row .st-1, .letter-row .st-2 { z-index: 35 !important; background: #cbd5e1; }
     .header-row .st-0, .header-row .st-1, .header-row .st-2 { z-index: 34 !important; background: #0f172a; }
 
-    /* ألوان الصفوف عند التغيير فقط (الافتراضي أبيض) */
+    /* ألوان الصفوف حسب الإجراء / قيد الانتظار */
     tr.colored-approved td { background: #dcfce7; }
     tr.colored-rejected td { background: #fee2e2; }
     tr.colored-pending td { background: #fef9c3; }
@@ -111,15 +111,30 @@
     /* تنسيق شرطي للتكرار في العمود الواحد */
     td.dup-val { background: #fecaca !important; color: #7f1d1d !important; font-weight: 800; }
 
-    /* تحديد إكسل */
-    td.cell-sel { outline: 2px solid #2563eb; outline-offset: -2px; background: rgba(37,99,235,0.2) !important; }
-    tr.row-sel td { background: rgba(59,130,246,0.18) !important; }
-    tr.row-motion { transform: translateY(-2px); opacity: 0.9; box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
+    /* تحديد إكسل: خلايا وصفوف من الطلب للآخر */
+    td.cell-sel { outline: 2px solid #2563eb; outline-offset: -2px; background: rgba(37,99,235,0.22) !important; }
+    tr.row-sel td:not(.st-0):not(.st-1) { background: rgba(37,99,235,0.18) !important; box-shadow: inset 0 1.5px 0 #2563eb, inset 0 -1.5px 0 #2563eb; }
     tr.row-drop-before td { border-top: 3px solid #2563eb !important; }
     tr.row-drop-after td { border-bottom: 3px solid #2563eb !important; }
 
+    /* Ghost موشن للعمود الكامل أثناء السحب */
+    .col-ghost {
+      position: fixed; pointer-events: none; z-index: 200;
+      background: rgba(37,99,235,0.12); border: 2px solid #2563eb;
+      border-radius: 8px; box-shadow: 0 14px 32px rgba(15,23,42,0.28);
+      backdrop-filter: blur(1px); overflow: hidden; display: none;
+    }
+    .col-ghost-head {
+      background: #1d4ed8; color: #fff; font-weight: 900; font-size: 0.82rem;
+      padding: 6px 10px; text-align: center;
+    }
+    .col-ghost-cell {
+      background: rgba(255,255,255,0.92); color: #0f172a; font-size: 0.78rem;
+      padding: 4px 8px; border-bottom: 1px solid #cbd5e1; white-space: nowrap; text-align: center;
+    }
+
     .row-grip { cursor: grab; font-size: 0.75rem; color: #334155; }
-    .row-num { cursor: pointer; font-weight: 900; padding: 0 2px; }
+    .row-num { cursor: ns-resize; font-weight: 900; padding: 0 2px; }
 
     .th-inner { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
     .sort-tri {
@@ -227,7 +242,8 @@
     </div>
   </div>
 
-  <!-- قائمة المثلث للعمود -->
+  <div id="colGhost" class="col-ghost"></div>
+
   <div id="colMenu" class="ctx-menu">
     <button class="ctx-item" data-act="sort-asc"><span>ترتيب أبجدي (أ ← ي)</span><span>▲</span></button>
     <button class="ctx-item" data-act="sort-desc"><span>ترتيب عكسي (ي ← أ)</span><span>▼</span></button>
@@ -239,7 +255,6 @@
     <button class="ctx-item" data-act="copy-col"><span>نسخ العمود (إكسل)</span><span>⧉</span></button>
   </div>
 
-  <!-- نافذة إضافة / تعديل -->
   <div id="formModal" class="modal-bg">
     <div class="modal">
       <h3 id="modalTitle" style="margin:0 0 10px;">إضافة طلب جديد</h3>
@@ -287,24 +302,27 @@
       let cols = loadCols();
       let rows = [];
       let rowOrder = loadRowOrder();
-      let coloredMap = loadColoredMap(); // { [id]: status }
+      let coloredMap = loadColoredMap();
       let undoStack = [], redoStack = [];
       let filter = "all";
       let sortKey = null, sortDir = 1;
       let highlightDup = true, wrapText = false, textAlign = "center", fontSize = 13;
       let modalMode = "add", editingId = null;
 
-      // تحديد الخلايا والصفوف
       let dragCellStart = null, dragCellEnd = null, isDraggingCells = false;
-      let rowAnchorIdx = null, isDraggingRowRange = false;
+      let rowAnchorIdx = null, isDraggingRowRange = false, rowRangeMoved = false;
       let selectedRows = new Set();
       let selectedColKey = null;
-      let draggedColKey = null, draggedRowIds = [];
       let menuColKey = null;
+
+      // سحب العمود الكامل بموشن حقيقي
+      let colDragState = null;
+      let draggedRowIds = [];
 
       const thead = document.getElementById("thead");
       const tbody = document.getElementById("tbody");
       const colMenu = document.getElementById("colMenu");
+      const colGhost = document.getElementById("colGhost");
       const searchInput = document.getElementById("searchInput");
 
       function showToast(txt) {
@@ -317,22 +335,22 @@
 
       function loadCols() {
         try {
-          const s = JSON.parse(localStorage.getItem("dr_sheet_cols_v3") || "null");
+          const s = JSON.parse(localStorage.getItem("dr_sheet_cols_v4") || "null");
           if (Array.isArray(s) && s.length === DEFAULT_COLS.length) return s;
         } catch (_) {}
         return DEFAULT_COLS.map(c => ({ ...c }));
       }
-      function saveCols() { localStorage.setItem("dr_sheet_cols_v3", JSON.stringify(cols)); }
+      function saveCols() { localStorage.setItem("dr_sheet_cols_v4", JSON.stringify(cols)); }
 
       function loadRowOrder() {
-        try { return JSON.parse(localStorage.getItem("dr_sheet_row_order_v3") || "[]"); } catch (_) { return []; }
+        try { return JSON.parse(localStorage.getItem("dr_sheet_row_order_v4") || "[]"); } catch (_) { return []; }
       }
-      function saveRowOrder() { localStorage.setItem("dr_sheet_row_order_v3", JSON.stringify(rowOrder)); }
+      function saveRowOrder() { localStorage.setItem("dr_sheet_row_order_v4", JSON.stringify(rowOrder)); }
 
       function loadColoredMap() {
-        try { return JSON.parse(localStorage.getItem("dr_sheet_colored_v3") || "{}"); } catch (_) { return {}; }
+        try { return JSON.parse(localStorage.getItem("dr_sheet_colored_v4") || "{}"); } catch (_) { return {}; }
       }
-      function saveColoredMap() { localStorage.setItem("dr_sheet_colored_v3", JSON.stringify(coloredMap)); }
+      function saveColoredMap() { localStorage.setItem("dr_sheet_colored_v4", JSON.stringify(coloredMap)); }
 
       function esc(v) {
         return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -352,7 +370,6 @@
         if (undoStack.length > 25) undoStack.shift();
         redoStack = [];
       }
-
       function applySavedOrder(data) {
         if (!rowOrder.length) return data;
         const pos = new Map(rowOrder.map((id, i) => [String(id), i]));
@@ -417,7 +434,7 @@
       function renderHead() {
         const vCols = visibleCols();
         const lettersHtml = vCols.map((c, i) => `
-          <th data-letter-col="${c.key}" draggable="true" style="width:${c.width}px;min-width:${c.width}px;" title="اسحب لتحريك العمود">
+          <th data-letter-col="${c.key}" style="width:${c.width}px;min-width:${c.width}px;" title="اسحب لتحريك العمود بالكامل">
             ${String.fromCharCode(65 + i)}
             <div class="letter-resizer" data-resize-col="${c.key}"></div>
           </th>
@@ -459,7 +476,6 @@
           </tr>
         `;
 
-        // ترتيب أبجدي بمثلثين ▲▼
         thead.querySelectorAll("[data-sort-col]").forEach(btn => {
           btn.onclick = (e) => {
             e.stopPropagation();
@@ -470,37 +486,21 @@
           };
         });
 
-        // سحب العمود من شريط الأحرف مع موشن
+        // سحب العمود الكامل بموشن Ghost من الترقيم الأبجدي
         thead.querySelectorAll("[data-letter-col]").forEach(th => {
           const key = th.dataset.letterCol;
-          th.addEventListener("dragstart", (e) => {
-            if (e.target.classList.contains("letter-resizer")) { e.preventDefault(); return; }
-            draggedColKey = key;
-            th.classList.add("drag-motion");
-          });
-          th.addEventListener("dragend", () => {
-            th.classList.remove("drag-motion");
-            thead.querySelectorAll(".drop-before,.drop-after").forEach(x => x.classList.remove("drop-before","drop-after"));
-          });
-          th.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            const rect = th.getBoundingClientRect();
-            const after = e.clientX < rect.left + rect.width / 2; // RTL
-            th.classList.toggle("drop-after", after);
-            th.classList.toggle("drop-before", !after);
-          });
-          th.addEventListener("dragleave", () => th.classList.remove("drop-before","drop-after"));
-          th.addEventListener("drop", () => {
-            th.classList.remove("drop-before","drop-after");
-            if (!draggedColKey || draggedColKey === key) return;
-            pushUndo();
-            const from = cols.findIndex(x => x.key === draggedColKey);
-            const to = cols.findIndex(x => x.key === key);
-            const [m] = cols.splice(from, 1);
-            cols.splice(to, 0, m);
-            draggedColKey = null;
-            saveCols();
-            renderAll();
+          th.addEventListener("mousedown", (e) => {
+            if (e.button !== 0 || e.target.classList.contains("letter-resizer")) return;
+            const col = cols.find(x => x.key === key);
+            const list = getList().slice(0, 8);
+            colGhost.style.width = (col ? col.width : 130) + "px";
+            colGhost.innerHTML =
+              `<div class="col-ghost-head">${esc(col ? col.label : key)}</div>` +
+              list.map(r => `<div class="col-ghost-cell">${esc(key === "created_at" ? fmtDate(r.created_at) : (r[key] || "—"))}</div>`).join("");
+            colDragState = { key, targetKey: null, after: false };
+            colGhost.style.display = "block";
+            colGhost.style.left = (e.clientX - 60) + "px";
+            colGhost.style.top = (e.clientY - 14) + "px";
           });
         });
 
@@ -546,7 +546,7 @@
 
         tbody.innerHTML = list.map((r, rIdx) => {
           const st = r.approval_status || "pending";
-          const cSt = coloredMap[r.id];
+          const cSt = coloredMap[r.id] || (st === "pending" ? "pending" : "");
           const colorCls = cSt ? `colored-${cSt}` : "";
           const rowSel = selectedRows.has(String(r.id)) ? "row-sel" : "";
 
@@ -562,7 +562,7 @@
             <tr class="${colorCls} ${rowSel}" data-id="${esc(r.id)}" data-ridx="${rIdx}" draggable="true">
               <td class="st-0">
                 <span class="row-grip" title="اسحب الصف المحدد">⋮⋮</span>
-                <span class="row-num" title="تحديد الصف">${rIdx + 1}</span>
+                <span class="row-num" title="اسحب لتحديد نطاق أو اضغط لتحديد الصف">${rIdx + 1}</span>
               </td>
               <td class="st-1">
                 <div class="act-2x2">
@@ -578,12 +578,15 @@
           `;
         }).join("") || '<tr><td colspan="10">لا توجد بيانات</td></tr>';
 
-        // تحديد الخلايا بالسحب
+        // تحديد الخلايا بالسحب في أي اتجاه
         tbody.querySelectorAll("td[data-r]").forEach(td => {
           td.addEventListener("mousedown", (e) => {
             if (e.button !== 0) return;
             isDraggingCells = true;
             selectedColKey = null;
+            selectedRows.clear();
+            updateBulkBar();
+            paintRows();
             dragCellStart = { r: +td.dataset.r, c: +td.dataset.c };
             dragCellEnd = { ...dragCellStart };
             paintCells();
@@ -595,35 +598,36 @@
           });
         });
 
-        // تحديد الصفوف من الترقيم (ضغطة / Ctrl / سحب عمودي)
+        // تحديد الصفوف من الترقيم (سحب عمودي / ضغطة / Ctrl)
         tbody.querySelectorAll(".row-num").forEach(numEl => {
           const tr = numEl.closest("tr");
           const id = String(tr.dataset.id);
           const rIdx = +tr.dataset.ridx;
 
           numEl.addEventListener("mousedown", (e) => {
-            if (e.button !== 0 || e.ctrlKey || e.metaKey) return;
-            isDraggingRowRange = true;
-            rowAnchorIdx = rIdx;
-            selectedRows = new Set([id]);
-            updateBulkBar();
-            paintRows();
-          });
-
-          numEl.addEventListener("click", (e) => {
-            e.stopPropagation();
+            if (e.button !== 0) return;
             if (e.ctrlKey || e.metaKey) {
               if (selectedRows.has(id)) selectedRows.delete(id);
               else selectedRows.add(id);
               updateBulkBar();
               paintRows();
+              return;
             }
+            isDraggingRowRange = true;
+            rowRangeMoved = false;
+            rowAnchorIdx = rIdx;
+            dragCellStart = dragCellEnd = null;
+            paintCells();
+            selectedRows = new Set([id]);
+            updateBulkBar();
+            paintRows();
           });
         });
 
         tbody.querySelectorAll("tr[data-ridx]").forEach(tr => {
           tr.addEventListener("mouseenter", () => {
             if (!isDraggingRowRange || rowAnchorIdx === null) return;
+            rowRangeMoved = true;
             const list = getList();
             const a = Math.min(rowAnchorIdx, +tr.dataset.ridx);
             const b = Math.max(rowAnchorIdx, +tr.dataset.ridx);
@@ -635,7 +639,6 @@
             paintRows();
           });
 
-          // سحب صف أو مجموعة صفوف محددة مع موشن
           tr.addEventListener("dragstart", (e) => {
             const id = String(tr.dataset.id);
             if (!selectedRows.has(id)) {
@@ -645,11 +648,6 @@
             }
             const list = getList();
             draggedRowIds = list.filter(x => selectedRows.has(String(x.id))).map(x => String(x.id));
-            tr.classList.add("row-motion");
-          });
-          tr.addEventListener("dragend", () => {
-            tr.classList.remove("row-motion");
-            tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before","row-drop-after"));
           });
           tr.addEventListener("dragover", (e) => {
             e.preventDefault();
@@ -726,7 +724,7 @@
         renderBody();
       }
 
-      function copyExcelRange() {
+      function buildExcelText() {
         const list = getList();
         const vCols = visibleCols();
         let lines = [];
@@ -751,15 +749,86 @@
             lines.push(vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t"));
           });
         }
+        return lines.join("\n");
+      }
 
-        if (!lines.length) { showToast("حدد خلايا أو صفوف أولاً"); return; }
-        const text = lines.join("\n");
+      function copyExcelRange() {
+        const text = buildExcelText();
+        if (!text) { showToast("حدد خلايا أو صفوف أولاً"); return; }
         navigator.clipboard?.writeText(text).then(() => showToast("تم النسخ بصيغة إكسل")).catch(() => {
           const ta = document.createElement("textarea");
           ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
           showToast("تم النسخ بصيغة إكسل");
         });
       }
+
+      // حركة الماوس أثناء سحب العمود الكامل
+      document.addEventListener("mousemove", (e) => {
+        if (!colDragState) return;
+        colGhost.style.left = (e.clientX - 60) + "px";
+        colGhost.style.top = (e.clientY - 14) + "px";
+
+        thead.querySelectorAll(".col-drop-before,.col-drop-after,.col-drop-col-before,.col-drop-col-after")
+          .forEach(el => el.classList.remove("col-drop-before","col-drop-after","col-drop-col-before","col-drop-col-after"));
+
+        const targetTh = [...thead.querySelectorAll(".letter-row th[data-letter-col]")].find(th => {
+          const r = th.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right;
+        });
+        if (targetTh && targetTh.dataset.letterCol !== colDragState.key) {
+          const r = targetTh.getBoundingClientRect();
+          const after = e.clientX < r.left + r.width / 2;
+          colDragState.targetKey = targetTh.dataset.letterCol;
+          colDragState.after = after;
+          targetTh.classList.add(after ? "col-drop-after" : "col-drop-before");
+          const hdrTh = thead.querySelector(`.header-row th[data-col="${targetTh.dataset.letterCol}"]`);
+          if (hdrTh) hdrTh.classList.add(after ? "col-drop-col-after" : "col-drop-col-before");
+        } else {
+          colDragState.targetKey = null;
+        }
+      });
+
+      document.addEventListener("mouseup", () => {
+        isDraggingCells = false;
+        isDraggingRowRange = false;
+        rowAnchorIdx = null;
+        rowRangeMoved = false;
+
+        if (colDragState) {
+          const { key, targetKey, after } = colDragState;
+          colDragState = null;
+          colGhost.style.display = "none";
+          thead.querySelectorAll(".col-drop-before,.col-drop-after,.col-drop-col-before,.col-drop-col-after")
+            .forEach(el => el.classList.remove("col-drop-before","col-drop-after","col-drop-col-before","col-drop-col-after"));
+
+          if (targetKey && targetKey !== key) {
+            pushUndo();
+            const from = cols.findIndex(c => c.key === key);
+            let to = cols.findIndex(c => c.key === targetKey);
+            const [m] = cols.splice(from, 1);
+            if (after) to = cols.findIndex(c => c.key === targetKey) + 1;
+            cols.splice(Math.max(0, to), 0, m);
+            saveCols();
+            renderAll();
+          }
+        }
+      });
+
+      document.addEventListener("click", () => colMenu.classList.remove("open"));
+      document.addEventListener("copy", (e) => {
+        if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+        const text = buildExcelText();
+        if (!text) return;
+        e.clipboardData.setData("text/plain", text);
+        e.preventDefault();
+        showToast("تم النسخ بصيغة إكسل");
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
+          if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+          copyExcelRange();
+        }
+      });
 
       colMenu.querySelectorAll("[data-act]").forEach(item => {
         item.onclick = () => {
@@ -777,16 +846,6 @@
           colMenu.classList.remove("open");
           renderAll();
         };
-      });
-
-      document.addEventListener("click", () => colMenu.classList.remove("open"));
-      document.addEventListener("mouseup", () => { isDraggingCells = false; isDraggingRowRange = false; });
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
-          if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
-          e.preventDefault();
-          copyExcelRange();
-        }
       });
 
       window.setStatus = async (id, st) => {
@@ -866,7 +925,6 @@
         load();
       };
 
-      // إجراءات جماعية
       async function bulkSetStatus(st) {
         const ids = [...selectedRows];
         if (!ids.length) return;
