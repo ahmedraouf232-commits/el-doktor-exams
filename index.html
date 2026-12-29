@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ملزمة الدكتور — تحديث 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================
+       Design Tokens & Portal Backdrop
+       ========================================================== */
+    :root {
+      --bg-deep: #07142b;
+      --bg-mid: #102d5c;
+      --bg-glow: #1b4f9c;
+      --gold: #ffd166;
+      --gold-soft: #fff0b8;
+      --text-light: #ffffff;
+      --text-dim: rgba(255, 255, 255, 0.85);
+      --glass: rgba(10, 26, 54, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow-card: 0 14px 30px rgba(4, 13, 30, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: var(--text-light);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 152, 248, 0.28), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(255, 209, 102, 0.14), transparent 42%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 54%, var(--bg-glow) 100%);
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================
+       Keyframes: Slow Blink & Slow Card Breathing
+       ========================================================== */
+    @keyframes slowBlink {
+      0%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
+      }
+      50% {
+        opacity: 0.24;
+        text-shadow: 0 0 4px rgba(255, 209, 102, 0.1);
+      }
+    }
+
+    @keyframes slowPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.028);
+      }
+    }
+
+    .page {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    /* ==========================================================
+       Hero Banner
+       ========================================================== */
+    .hero {
+      text-align: center;
+      background: var(--glass);
+      border: 1.5px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      border-radius: 26px;
+      padding: 24px 18px 22px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .edition-pill {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      color: var(--gold-soft);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 3px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-brand {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.15rem, 8.2vw, 3.1rem);
+      line-height: 1.15;
+      color: var(--gold);
+      animation: slowBlink 2.6s ease-in-out infinite;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--text-dim);
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================
+       Ordered Cards Grid (2 Columns)
+       ========================================================== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .exam-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 22px 14px 18px;
+      min-height: 176px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      animation: slowPulse 4.5s ease-in-out infinite;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, filter 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    /* Subtle dark/glass overlay for high contrast readability */
+    .exam-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 14, 30, 0.14) 0%, rgba(6, 14, 30, 0.44) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .exam-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .exam-card:hover {
+      animation-play-state: paused;
+      transform: scale(1.035);
+      border-color: var(--gold);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Stagger breathing slightly for organic feel */
+    .exam-card:nth-child(2) { animation-delay: -0.6s; }
+    .exam-card:nth-child(3) { animation-delay: -1.2s; }
+    .exam-card:nth-child(4) { animation-delay: -1.8s; }
+    .exam-card:nth-child(5) { animation-delay: -2.4s; }
+    .exam-card:nth-child(6) { animation-delay: -3.0s; }
+    .exam-card:nth-child(7) { animation-delay: -3.6s; }
+
+    /* Per-logo gradients */
+    .card-word {
+      background: linear-gradient(145deg, #1e5bb8 0%, #2b7de9 52%, #0f3a7d 100%);
+    }
+    .card-excel {
+      background: linear-gradient(145deg, #146c3e 0%, #21a366 52%, #0b4426 100%);
+    }
+    .card-powerpoint {
+      background: linear-gradient(145deg, #b8421e 0%, #d95b26 52%, #6e220c 100%);
+    }
+    .card-mobile {
+      background: linear-gradient(145deg, #3b28a8 0%, #5a45d6 52%, #22156e 100%);
+    }
+    .card-it {
+      background: linear-gradient(145deg, #084c61 0%, #0fa3b1 52%, #052836 100%);
+    }
+    .card-web {
+      background: linear-gradient(145deg, #0d47a1 0%, #1e88e5 52%, #082b63 100%);
+    }
+    .card-security {
+      background: linear-gradient(145deg, #0f2b54 0%, #26b6c4 52%, #081830 100%);
+    }
+
+    .logo-frame {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .card-title {
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 900;
+      font-size: 1.08rem;
+      line-height: 1.25;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .exam-card.is-coming-soon {
+      border-style: dashed;
+      filter: saturate(0.88);
+    }
+
+    /* ==========================================================
+       Optional Local Logo Swapper Panel
+       ========================================================== */
+    .swap-panel {
+      margin-top: 20px;
+      background: var(--glass);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .swap-panel summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--gold-soft);
+      list-style: none;
+    }
+
+    .swap-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .swap-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .swap-item input[type="file"] {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      width: 100%;
+    }
+
+    .swap-status {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #86efac;
+      min-height: 1.2em;
+    }
+
+    /* ==========================================================
+       Bottom WhatsApp Bar
+       ========================================================== */
+    .wa-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(7, 20, 43, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid rgba(255, 209, 102, 0.65);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+
+    .wa-bar strong {
+      color: var(--gold);
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .wa-btn {
+      direction: ltr;
+      text-decoration: none;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(9, 25, 52, 0.96);
+      color: #fff;
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 440px) {
+      .grid { gap: 10px; }
+      .exam-card { min-height: 158px; padding: 18px 10px 14px; border-radius: 18px; }
+      .logo-frame { width: 68px; height: 68px; border-radius: 18px; }
+      .card-title { font-size: 0.98rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-brand, .exam-card { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="edition-pill">تحديث 2027</div>
+      <h1 class="hero-brand">ملزمة الدكتور</h1>
+      <p>اختر المادة لفتح الاختبار أونلاين مباشرة</p>
+    </section>
+
+    <section class="grid" id="cardsGrid" aria-label="قائمة المواد">
+      <!-- 1. Word -->
+      <a class="exam-card card-word is-coming-soon" href="./WORD.html" data-key="word" data-coming-soon="true">
+        <div class="logo-frame">
+          <img id="logo-word" alt="شعار حزمة أوفيس و Word" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2246%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2212%22%20fill%3D%22%233b82f6%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2218%22%20width%3D%2234%22%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%2360a5fa%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2241%22%20width%3D%2234%22%20height%3D%2223%22%20fill%3D%22%232563eb%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2264%22%20width%3D%2234%22%20height%3D%2223%22%20fill%3D%22%231d4ed8%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2287%22%20width%3D%2234%22%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%231e3a8a%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%231e5bb8%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M28%2049%20L34%2079%20L44%2055%20L54%2079%20L60%2049%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
+        </div>
+        <div class="card-title">حزمة أوفيس و Word</div>
+        <div class="card-sub">MS Word</div>
+      </a>
+
+      <!-- 2. Excel -->
+      <a class="exam-card card-excel is-coming-soon" href="./EXCEL.html" data-key="excel" data-coming-soon="true">
+        <div class="logo-frame">
+          <img id="logo-excel" alt="شعار Excel" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2246%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2212%22%20fill%3D%22%2316a34a%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2218%22%20width%3D%2234%22%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%234ade80%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2241%22%20width%3D%2234%20height%3D%2223%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%2D%2278%22%20y%3D%2264%22%20width%3D%2234%22%20height%3D%2223%22%20fill%3D%22%2315803d%22/%3E%3Crect%20x%3D%2278%22%20y%3D%2287%22%20width%3D%2234%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%2314532d%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23146c3e%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M32%2051%20L56%2077%20M56%2051%20L32%2077%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" src="./1a02822c-4590-41a7-bcb9-b110c8881346.png" />
+        </div>
+        <div class="card-title">Excel</div>
+        <div class="card-sub">مايكروسوفت إكسل</div>
+      </a>
+
+      <!-- 3. PowerPoint -->
+      <a class="exam-card card-powerpoint" href="./POWER.html" data-key="powerpoint">
+        <div class="logo-frame">
+          <img id="logo-powerpoint" alt="شعار PowerPoint" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2244%22%20y%3D%2218%22%20width%3D%2266%22%20height%3D%2292%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23d95b26%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M78%2036%20A26%2026%200%201%201%2055%2074%20L78%2062%20Z%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2262%22%20y%3D%2292%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23d95b26%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2234%22%20width%3D%2256%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23c43e1c%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M35%2079%20V49%20H47%20C54%2049%2058%2053%2058%2059%20C58%2065%2054%2069%2047%2069%20H41%20V79%20Z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
+        </div>
+        <div class="card-title">PowerPoint</div>
+        <div class="card-sub">بوربوينت</div>
+      </a>
+
+      <!-- 4. Mobile Apps -->
+      <a class="exam-card card-mobile" href="./MOBILE.html" data-key="mobile">
+        <div class="logo-frame">
+          <img id="logo-mobile" alt="شعار تطبيقات الهاتف المحمول" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%2242%22%20y%3D%2216%22%20width%3D%2244%22%20height%3D%2296%22%20rx%3D%2210%22%20fill%3D%22%231e293b%22%20stroke%3D%22%235a45d6%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2247%22%20y%3D%2224%22%20width%3D%2234%22%20height%3D%2274%22%20rx%3D%224%22%20fill%3D%22%23f8fafc%22/%3E%3Crect%20x%3D%2251%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3Crect%20x%3D%2266%22%20y%3D%2230%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%238b5cf6%22/%3E%3Crect%20x%3D%2251%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2322c55e%22/%3E%3Crect%20x%3D%2266%20y%3D%2245%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23f59e0b%22/%3E%3Crect%20x%3D%2251%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%23ef4444%22/%3E%3Crect%20x%3D%2266%20y%3D%2260%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22%2306b6d4%22/%3E%3Ccircle%20cx%3D%2228%22%20y%3D%2244%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2228%22%20y%3D%2284%22%20r%3D%227.5%22%20fill%3D%22%23ef4444%22/%3E%3Ccircle%20cx%3D%22100%22%20y%3D%2254%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%3D%22100%22%20y%3D%2285%22%20r%3D%227.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E" src="./2d45b79d-72d8-4a61-8501-1a2be415734b.png" />
+        </div>
+        <div class="card-title">تطبيقات الهاتف المحمول</div>
+        <div class="card-sub">Mobile Apps</div>
+      </a>
+
+      <!-- 5. IT Basics -->
+      <a class="exam-card card-it" href="./IT.html" data-key="it">
+        <div class="logo-frame">
+          <img id="logo-it" alt="شعار أساسيات IT" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%2244%22%20fill%3D%22%230f172a%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2239%22%20y%3D%2240%22%20width%3D%2250%22%20height%3D%2234%22%20rx%3D%225%22%20fill%3D%22%230ea5e9%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%222%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M31%2079%20H97%20L102%2087%20H26%20Z%22%20fill%3D%22%2338bdf8%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2241%22%20r%3D%228%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%2243%22%20r%3D%228%22%20fill%3D%22%238b5cf6%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2289%22%20r%3D%228%22%20fill%3D%22%2322c55e%22/%3E%3Ccircle%20cx%3D%2289%20cy%3D%2289%22%20r%3D%228%22%20fill%3D%22%23ef4444%22/%3E%3C/svg%3E" src="./11a71b68-c5f7-4e1b-ba7d-d85ace1e8761.png" />
+        </div>
+        <div class="card-title">أساسيات IT</div>
+        <div class="card-sub">IT Basics</div>
+      </a>
+
+      <!-- 6. Web Search -->
+      <a class="exam-card card-web" href="./WEB.html" data-key="web">
+        <div class="logo-frame">
+          <img id="logo-web" alt="شعار البحث على الويب" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%2242%22%20fill%3D%22%2360a5fa%22%20stroke%3D%22%231d4ed8%22%20stroke-width%3D%225%22/%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%2264%22%20rx%3D%2220%22%20ry%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%231d4ed8%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2214%22%20y%3D%2249%22%20width%3D%22100%22%20height%3D%2230%22%20rx%3D%229%22%20fill%3D%22%231e88e5%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223%22/%3E%3Ctext%20x%3D%2264%22%20y%3D%2271%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2221%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%222%22%3EWWW%3C/text%3E%3C/svg%3E" />
+        </div>
+        <div class="card-title">البحث على الويب</div>
+        <div class="card-sub">Web Search</div>
+      </a>
+
+      <!-- 7. Cyber Security -->
+      <a class="exam-card card-security is-coming-soon" href="./SECURITY.html" data-key="security" data-coming-soon="true">
+        <div class="logo-frame">
+          <img id="logo-security" alt="شعار الأمن السيبراني" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cg%20stroke%3D%22%231e3a8a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22%231e3a8a%22%3E%3Cline%20x1%3D%2264%22%20y1%3D%2222%22%20x2%3D%2264%22%20y2%3D%2236%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2220%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2264%22%20y1%3D%2292%22%20x2%3D%2264%22%20y2%3D%22106%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%22108%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2030%20L48%2040%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2030%20L80%2040%22/%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2228%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M38%2098%20L48%2088%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cpath%20d%3D%22M90%2098%20L80%2088%22/%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%22100%22%20r%3D%225.5%22/%3E%3Cline%20x1%3D%2224%22%20y1%3D%2256%22%20x2%3D%2239%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2224%22%20y1%3D%2272%22%20x2%3D%2239%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2272%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%22%20y1%3D%2256%22%20x2%3D%22104%22%20y2%3D%2256%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2256%22%20r%3D%225%22/%3E%3Cline%20x1%3D%2289%22%20y1%3D%2272%22%20x2%3D%22104%22%20y2%3D%2272%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2272%22%20r%3D%225%22/%3E%3C/g%3E%3Cpath%20d%3D%22M64%2034%20L90%2045%20V66%20C90%2084%2078%2095%2064%20100%20C50%2095%2038%2084%2038%2066%20V45%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2326b6c4%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2260%22%20r%3D%226%22%20fill%3D%22%231e3a8a%22/%3E%3Cpath%20d%3D%22M60%2064%20H68%20L71%2077%20H57%20Z%22%20fill%3D%22%231e3a8a%22/%3E%3C/svg%3E" />
+        </div>
+        <div class="card-title">الأمن السيبراني</div>
+        <div class="card-sub">Cyber Security</div>
+      </a>
+    </section>
+
+    <!-- Local Logo Swapper -->
+    <details class="swap-panel">
+      <summary>تبديل شعارات البطاقات محليًا (PNG / SVG / JPG)</summary>
+      <div class="swap-grid" id="swapGrid"></div>
+      <div class="swap-status" id="swapStatus"></div>
+    </details>
+  </main>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <footer class="wa-bar">
+    <strong>تواصل واتساب</strong>
+    <a class="wa-btn" href="https://wa.me/201050889596?text=%2A%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D9%84%D8%A7%D8%B2%D9%85%20%D8%A7%D9%84%D8%AF%D9%83%D8%AA%D9%88%D8%B1%20%E2%98%BA%2A" target="_blank" rel="noopener noreferrer">01050889596</a>
+  </footer>
+
+  <script>
+    (function () {
+      const items = [
+        { key: "word", label: "Word" },
+        { key: "excel", label: "Excel" },
+        { key: "powerpoint", label: "PowerPoint" },
+        { key: "mobile", label: "تطبيقات الهاتف" },
+      // Build interactive local logo swap controls + external URL override mapper
+      const externalLogoOverrides = {
+        excel: "./1a02822c-4590-41a7-bcb9-b110c8881346.png",
+        mobile: "./2d45b79d-72d8-4a61-8501-1a2be415734b.png",
+        it: "./11a71b68-c5f7-4e1b-ba7d-d85ace1e8761.png"
+      };
+
+      const swapGrid = document.getElementById("swapGrid");
+      const swapStatus = document.getElementById("swapStatus");
+      const activeObjectUrls = [];
+
+      items.forEach(({ key, label }) => {
+        const img = document.getElementById(`logo-${key}`);
+        if (img) {
+          const fallbackSrc = img.getAttribute("data-fallback") || img.getAttribute("src");
+          img.addEventListener("error", () => {
+            if (fallbackSrc && img.src !== fallbackSrc) {
+              img.src = fallbackSrc;
+            }
+          });
+          if (externalLogoOverrides[key]) {
+            img.src = externalLogoOverrides[key];
+          }
+        }
+
+        const box = document.createElement("div");
+        box.className = "swap-item";
+
+        const title = document.createElement("span");
+        title.textContent = label;
+        title.style.fontWeight = "800";
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/png,image/jpeg,image/webp,image/svg+xml";
+
+        input.addEventListener("change", () => {
+          const file = input.files && input.files[0];
+          const img = document.getElementById(`logo-${key}`);
+          if (!file || !img) return;
+          try {
+            const url = URL.createObjectURL(file);
+            activeObjectUrls.push(url);
+            img.src = url;
+            swapStatus.textContent = `تم تحديث شعار ${label} محليًا (${file.name}).`;
+          } catch (_) {
+            swapStatus.textContent = "تعذر تحميل الملف المختار.";
+          }
+        });
+
+        box.append(title, input);
+        swapGrid.appendChild(box);
+      });
+
+      window.addEventListener("beforeunload", () => {
+        while (activeObjectUrls.length) {
+          URL.revokeObjectURL(activeObjectUrls.pop());
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
