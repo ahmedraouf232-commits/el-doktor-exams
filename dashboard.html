@@ -3,140 +3,102 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>لوحة تحكم الطلاب — ملزمة الدكتور</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <title>لوحة التحكم — ملزمة الدكتور</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px 60px;
-      font-family: 'Cairo', sans-serif;
-      color: #fff;
-      background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
-      min-height: 100dvh;
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; }
+    body { margin: 0; padding: 20px 16px 60px; font-family: 'Cairo', sans-serif; background: #f1f5f9; color: #0f172a; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
     .top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      border-radius: 18px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.35rem; color: #ffd166; }
+    h1 { margin: 0; font-size: 1.25rem; color: #0f172a; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, button, a.nav-btn {
-      font-family: inherit;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 9px 13px;
-      font-size: 0.9rem;
-      text-decoration: none;
+      font-family: inherit; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px 12px; font-size: 0.88rem; text-decoration: none;
     }
-    input { background: #0b1220; color: #fff; min-width: 240px; }
-    button, a.nav-btn { background: #ffd166; color: #07142b; font-weight: 800; cursor: pointer; }
-    button.ghost, a.nav-btn.ghost { background: rgba(255, 255, 255, 0.1); color: #fff; }
-    button.approve { background: #16a34a; color: #fff; border-color: transparent; padding: 6px 12px; }
-    button.reject { background: #dc2626; color: #fff; border-color: transparent; padding: 6px 12px; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .stat {
-      background: rgba(17, 24, 39, 0.85);
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .stat b { font-size: 1.55rem; display: block; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .filter-btn.active {
-      background: #ffd166;
-      color: #07142b;
-      border-color: #ffd166;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: rgba(11, 18, 32, 0.94);
-    }
+    input[type="search"] { min-width: 240px; }
+    button, a.nav-btn { background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
+    button.ghost, a.nav-btn.ghost { background: #e2e8f0; color: #0f172a; }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
     th, td {
-      padding: 12px 14px;
-      text-align: right;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.9rem;
-      white-space: nowrap;
+      padding: 10px 12px; text-align: center; border: 1px solid #e2e8f0; font-size: 0.88rem; white-space: nowrap;
     }
-    th { background: rgba(255, 209, 102, 0.14); color: #ffd166; }
-    .badge { padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; }
-    .badge-pending { background: rgba(250, 204, 21, 0.18); color: #fde047; }
-    .badge-approved { background: rgba(74, 222, 128, 0.18); color: #4ade80; }
-    .badge-rejected { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
-    .row-actions { display: flex; gap: 6px; }
-    .status-note { min-height: 22px; margin-bottom: 10px; font-size: 0.9rem; font-weight: 700; color: #86efac; }
-    .status-note.error { color: #fca5a5; }
+    th { background: #0f172a; color: #fff; font-weight: 800; position: sticky; top: 0; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .act-group { display: flex; gap: 6px; justify-content: center; }
+    .btn-ic { padding: 5px 9px; border-radius: 6px; border: none; font-size: 0.82rem; font-weight: 800; cursor: pointer; color: #fff; }
+    .btn-ok { background: #16a34a; }
+    .btn-no { background: #ea580c; }
+    .btn-ed { background: #2563eb; }
+    .btn-dl { background: #dc2626; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; }
+    .b-pending { background: #fef9c3; color: #a16207; }
+    .b-approved { background: #dcfce7; color: #15803d; }
+    .b-rejected { background: #fee2e2; color: #b91c1c; }
+    /* Modal للتعديل */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; }
+    .modal h3 { margin: 0 0 12px; }
+    .modal input { width: 100%; margin-bottom: 10px; }
   </style>
 </head>
 <body>
-  <div id="dashboardApp" class="wrap" style="display:none;">
+  <div id="app" class="wrap" style="display:none;">
     <div class="top">
-      <h1>لوحة تحكم الطلاب — ملزمة الدكتور</h1>
+      <h1>لوحة تحكم الطلاب (جدول البيانات)</h1>
       <div class="actions">
-        <input id="searchInput" type="search" placeholder="ابحث بالرقم القومي أو واتساب أو جيميل..." />
+        <input id="searchInput" type="search" placeholder="بحث بالموبايل أو الرقم القومي أو الإيميل..." />
         <button id="refreshBtn" class="ghost" type="button">تحديث</button>
-        <button id="exportBtn" type="button">تصدير CSV</button>
+        <button id="exportBtn" type="button">تحميل Excel (CSV)</button>
         <a href="./index.html" class="nav-btn ghost">البوابة</a>
-        <button id="logoutBtn" class="ghost" type="button">تسجيل الخروج</button>
+        <button id="logoutBtn" class="ghost" type="button">خروج</button>
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat"><span>الإجمالي</span><b id="totalCount" style="color:#fff;">0</b></div>
-      <div class="stat"><span>قيد المراجعة</span><b id="pendingCount" style="color:#fde047;">0</b></div>
-      <div class="stat"><span>مقبول</span><b id="approvedCount" style="color:#4ade80;">0</b></div>
-      <div class="stat"><span>مرفوض</span><b id="rejectedCount" style="color:#fca5a5;">0</b></div>
+    <div class="filters">
+      <button class="ghost filter-btn active" data-f="all">الكل (<span id="cAll">0</span>)</button>
+      <button class="ghost filter-btn" data-f="pending">قيد المراجعة (<span id="cPend">0</span>)</button>
+      <button class="ghost filter-btn" data-f="approved">مقبول (<span id="cApp">0</span>)</button>
+      <button class="ghost filter-btn" data-f="rejected">مرفوض (<span id="cRej">0</span>)</button>
     </div>
-
-    <div class="filters" role="group" aria-label="تصفية حسب الحالة">
-      <button type="button" class="ghost filter-btn active" data-filter="all">الكل</button>
-      <button type="button" class="ghost filter-btn" data-filter="pending">قيد المراجعة</button>
-      <button type="button" class="ghost filter-btn" data-filter="approved">مقبول</button>
-      <button type="button" class="ghost filter-btn" data-filter="rejected">مرفوض</button>
-    </div>
-
-    <div id="statusNote" class="status-note" role="status" aria-live="polite"></div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th>رقم واتساب</th>
-            <th>الرقم القومي</th>
-            <th>الجيميل</th>
             <th>الحالة</th>
-            <th>تاريخ التسجيل</th>
-            <th>القرار</th>
+            <th>الإجراءات (موافقة / رفض / تعديل / حذف)</th>
+            <th>رقم الموبايل</th>
+            <th>الرقم القومي</th>
+            <th>الإيميل</th>
+            <th>الباسوورد</th>
           </tr>
         </thead>
-        <tbody id="studentsBody"></tbody>
+        <tbody id="tbody"></tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل البيانات -->
+  <div id="editModal" class="modal-bg">
+    <div class="modal">
+      <h3>تعديل بيانات الطالب</h3>
+      <input id="edWa" type="text" placeholder="رقم الموبايل" dir="ltr" />
+      <input id="edNid" type="text" placeholder="الرقم القومي" dir="ltr" />
+      <input id="edEmail" type="email" placeholder="الإيميل" dir="ltr" />
+      <input id="edPass" type="text" placeholder="الباسوورد" dir="ltr" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="cancelEdit" class="ghost" type="button">إلغاء</button>
+        <button id="saveEdit" type="button">حفظ</button>
+      </div>
     </div>
   </div>
 
@@ -145,195 +107,121 @@
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
       const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
-
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const appEl = document.getElementById("dashboardApp");
 
-      function isAdminUser(user) {
-        return Boolean(user && (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
-      }
-
-      async function resolveAdminUser() {
-        const { data: { session } } = await sb.auth.getSession();
-        let user = session?.user || null;
-
-        if (!user) {
-          const { data } = await sb.auth.getUser();
-          user = data?.user || null;
-        }
-
-        if (isAdminUser(user)) return user;
-
-        return await new Promise((resolve) => {
-          let settled = false;
-          const timer = setTimeout(() => {
-            if (!settled) {
-              settled = true;
-              sub.data.subscription.unsubscribe();
-              resolve(null);
-            }
-          }, 1500);
-
-          const sub = sb.auth.onAuthStateChange((_event, nextSession) => {
-            const nextUser = nextSession?.user || null;
-            if (isAdminUser(nextUser) && !settled) {
-              settled = true;
-              clearTimeout(timer);
-              sub.data.subscription.unsubscribe();
-              resolve(nextUser);
-            }
-          });
-        });
-      }
-
-      const adminUser = await resolveAdminUser();
-      if (!adminUser) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || (session.user.email || "").trim().toLowerCase() !== ADMIN_EMAIL) {
         window.location.replace("./login.html");
         return;
       }
 
-      appEl.style.display = "block";
-
-      const tbody = document.getElementById("studentsBody");
-      const totalEl = document.getElementById("totalCount");
-      const pendingEl = document.getElementById("pendingCount");
-      const approvedEl = document.getElementById("approvedCount");
-      const rejectedEl = document.getElementById("rejectedCount");
+      document.getElementById("app").style.display = "block";
+      const tbody = document.getElementById("tbody");
       const searchInput = document.getElementById("searchInput");
-      const statusNote = document.getElementById("statusNote");
+      let rows = [], filter = "all", editingId = null;
 
-      let students = [];
-      let activeFilter = "all";
-
-      function setNote(text, isError) {
-        statusNote.textContent = text || "";
-        statusNote.classList.toggle("error", Boolean(isError));
-      }
-
-      function badgeHtml(status) {
-        if (status === "approved") return '<span class="badge badge-approved">مقبول</span>';
-        if (status === "rejected") return '<span class="badge badge-rejected">مرفوض</span>';
-        return '<span class="badge badge-pending">قيد المراجعة</span>';
-      }
-
-      async function loadStudents() {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr>';
-        const { data, error } = await sb
-          .from("students")
-          .select("id, whatsapp, national_id, email, approval_status, created_at")
-          .order("created_at", { ascending: false });
-
-        if (error) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#fca5a5;">خطأ: ${error.message}</td></tr>`;
-          setNote("تعذر تحميل قائمة الطلاب.", true);
-          return;
-        }
-        students = data || [];
-        setNote("");
+      async function load() {
+        const { data, error } = await sb.from("students").select("*").order("created_at", { ascending: false });
+        if (error) { alert("خطأ في التحميل: " + error.message); return; }
+        rows = data || [];
         render();
       }
 
-      async function setApproval(id, approvalStatus) {
-        const { error } = await sb
-          .from("students")
-          .update({ approval_status: approvalStatus, status: "reviewed" })
-          .eq("id", id);
-
-        if (error) {
-          setNote("تعذر تحديث الحالة: " + error.message, true);
-          await loadStudents();
-          return;
-        }
-
-        setNote(
-          approvalStatus === "approved"
-            ? "تم قبول الطالب وتفعيل دخوله على الخدمات."
-            : "تم رفض طلب الطالب وإيقاف دخوله.",
-          false
-        );
-        await loadStudents();
+      function badge(st) {
+        if (st === "approved") return '<span class="badge b-approved">مقبول</span>';
+        if (st === "rejected") return '<span class="badge b-rejected">مرفوض</span>';
+        return '<span class="badge b-pending">قيد المراجعة</span>';
       }
 
       function render() {
         const q = searchInput.value.trim().toLowerCase();
-        const pending = students.filter((s) => (s.approval_status || "pending") === "pending").length;
-        const approved = students.filter((s) => s.approval_status === "approved").length;
-        const rejected = students.filter((s) => s.approval_status === "rejected").length;
+        document.getElementById("cAll").textContent = rows.length;
+        document.getElementById("cPend").textContent = rows.filter(r => (r.approval_status || "pending") === "pending").length;
+        document.getElementById("cApp").textContent = rows.filter(r => r.approval_status === "approved").length;
+        document.getElementById("cRej").textContent = rows.filter(r => r.approval_status === "rejected").length;
 
-        totalEl.textContent = String(students.length);
-        pendingEl.textContent = String(pending);
-        approvedEl.textContent = String(approved);
-        rejectedEl.textContent = String(rejected);
-
-        const filtered = students.filter((s) => {
-          const st = s.approval_status || "pending";
-          const matchesFilter = activeFilter === "all" || st === activeFilter;
-          const matchesQuery =
-            (s.whatsapp || "").includes(q) ||
-            (s.national_id || "").includes(q) ||
-            (s.email || "").toLowerCase().includes(q);
-          return matchesFilter && matchesQuery;
+        const list = rows.filter(r => {
+          const st = r.approval_status || "pending";
+          const mf = filter === "all" || st === filter;
+          const mq = (r.whatsapp || "").includes(q) || (r.national_id || "").includes(q) || (r.email || "").toLowerCase().includes(q);
+          return mf && mq;
         });
 
-        tbody.innerHTML = filtered.map((s, i) => {
-          const st = s.approval_status || "pending";
-          return `
-            <tr>
-              <td>${i + 1}</td>
-              <td dir="ltr">${s.whatsapp || ""}</td>
-              <td dir="ltr">${s.national_id || ""}</td>
-              <td dir="ltr">${s.email || ""}</td>
-              <td>${badgeHtml(st)}</td>
-              <td>${s.created_at ? new Date(s.created_at).toLocaleString("ar-EG") : ""}</td>
-              <td>
-                <div class="row-actions">
-                  <button class="approve" data-id="${s.id}" data-action="approved" type="button" ${st === "approved" ? "disabled" : ""}>قبول</button>
-                  <button class="reject" data-id="${s.id}" data-action="rejected" type="button" ${st === "rejected" ? "disabled" : ""}>رفض</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join("") || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">لا توجد بيانات مطابقة</td></tr>';
-
-        tbody.querySelectorAll("button[data-id]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const rowButtons = btn.closest("tr")?.querySelectorAll("button");
-            rowButtons?.forEach((b) => { b.disabled = true; });
-            await setApproval(btn.getAttribute("data-id"), btn.getAttribute("data-action"));
-          });
-        });
+        tbody.innerHTML = list.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${badge(r.approval_status || "pending")}</td>
+            <td>
+              <div class="act-group">
+                <button class="btn-ic btn-ok" onclick="setStatus('${r.id}','approved')">موافقة</button>
+                <button class="btn-ic btn-no" onclick="setStatus('${r.id}','rejected')">رفض</button>
+                <button class="btn-ic btn-ed" onclick="openEdit('${r.id}')">تعديل</button>
+                <button class="btn-ic btn-dl" onclick="delRow('${r.id}')">حذف</button>
+              </div>
+            </td>
+            <td dir="ltr">${r.whatsapp || ""}</td>
+            <td dir="ltr">${r.national_id || ""}</td>
+            <td dir="ltr">${r.email || ""}</td>
+            <td dir="ltr">${r.raw_password || "—"}</td>
+          </tr>
+        `).join("") || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
       }
 
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeFilter = btn.getAttribute("data-filter") || "all";
-          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          render();
-        });
+      window.setStatus = async (id, st) => {
+        const { error } = await sb.from("students").update({ approval_status: st }).eq("id", id);
+        if (error) alert(error.message); else load();
+      };
+
+      window.delRow = async (id) => {
+        if (!confirm("متأكد إنك عاوز تحذف الطالب ده من الجدول؟")) return;
+        const { error } = await sb.from("students").delete().eq("id", id);
+        if (error) alert(error.message); else load();
+      };
+
+      window.openEdit = (id) => {
+        const r = rows.find(x => x.id === id);
+        if (!r) return;
+        editingId = id;
+        document.getElementById("edWa").value = r.whatsapp || "";
+        document.getElementById("edNid").value = r.national_id || "";
+        document.getElementById("edEmail").value = r.email || "";
+        document.getElementById("edPass").value = r.raw_password || "";
+        document.getElementById("editModal").classList.add("open");
+      };
+
+      document.getElementById("cancelEdit").onclick = () => document.getElementById("editModal").classList.remove("open");
+      document.getElementById("saveEdit").onclick = async () => {
+        const { error } = await sb.from("students").update({
+          whatsapp: document.getElementById("edWa").value.trim(),
+          national_id: document.getElementById("edNid").value.trim(),
+          email: document.getElementById("edEmail").value.trim(),
+          raw_password: document.getElementById("edPass").value.trim()
+        }).eq("id", editingId);
+        if (error) alert(error.message);
+        else { document.getElementById("editModal").classList.remove("open"); load(); }
+      };
+
+      document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
+        filter = b.dataset.f;
+        document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        render();
       });
 
-      document.getElementById("refreshBtn").addEventListener("click", loadStudents);
-      document.getElementById("exportBtn").addEventListener("click", () => {
-        const rows = [["whatsapp", "national_id", "email", "approval_status", "created_at"]];
-        students.forEach((s) => rows.push([s.whatsapp, s.national_id, s.email, s.approval_status || "pending", s.created_at || ""]));
-        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
+      document.getElementById("refreshBtn").onclick = load;
+      document.getElementById("logoutBtn").onclick = async () => { await sb.auth.signOut(); window.location.replace("./login.html"); };
+      document.getElementById("exportBtn").onclick = () => {
+        const out = [["whatsapp", "national_id", "email", "password", "status"]];
+        rows.forEach(r => out.push([r.whatsapp, r.national_id, r.email, r.raw_password || "", r.approval_status || "pending"]));
+        const csv = "\uFEFF" + out.map(line => line.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
         const a = document.createElement("a");
-        a.href = url;
-        a.download = "students-el-doktor.csv";
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = "students.csv";
         a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await sb.auth.signOut();
-        window.location.replace("./login.html");
-      });
+      };
 
       searchInput.addEventListener("input", render);
-      await loadStudents();
+      load();
     })();
   </script>
 </body>
