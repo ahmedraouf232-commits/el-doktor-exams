@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (async function () {
+    const sb = window.supabase.createClient(
+      "https://tecmlidikkldfuoaselt.supabase.co",
+      "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy"
+    );
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { window.location.replace("./login.html"); return; }
+    if ((session.user.email || "").toLowerCase() === "admin0100500500@gmail.com") return;
+    const { data } = await sb.from("students").select("approval_status").eq("id", session.user.id).maybeSingle();
+    if (!data || data.approval_status !== "approved") window.location.replace("./index.html");
+  })();
+</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>امتحان تطبيقات الهاتف — تحديث يناير 2027</title>
