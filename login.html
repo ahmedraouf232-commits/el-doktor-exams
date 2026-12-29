@@ -222,11 +222,8 @@
         }
 
         showMsg("جاري مراجعة بيانات الحساب...", false);
-        const { data: student, error } = await sb
-          .from("students")
-          .select("email, whatsapp, raw_password")
-          .eq("email", email)
-          .maybeSingle();
+        const { data, error } = await sb.rpc("lookup_student_recovery", { target_email: email });
+        const student = Array.isArray(data) ? data[0] : data;
 
         if (error || !student) {
           showMsg("البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.", true);
