@@ -94,7 +94,7 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div id="dashboardApp" class="wrap" style="display:none;">
     <div class="top">
       <h1>لوحة تحكم الطلاب — ملزمة الدكتور</h1>
       <div class="actions">
@@ -147,13 +147,52 @@
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
 
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const appEl = document.getElementById("dashboardApp");
 
-      const { data: { session } } = await sb.auth.getSession();
-      const user = session?.user;
-      if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      function isAdminUser(user) {
+        return Boolean(user && (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+      }
+
+      async function resolveAdminUser() {
+        const { data: { session } } = await sb.auth.getSession();
+        let user = session?.user || null;
+
+        if (!user) {
+          const { data } = await sb.auth.getUser();
+          user = data?.user || null;
+        }
+
+        if (isAdminUser(user)) return user;
+
+        return await new Promise((resolve) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              sub.data.subscription.unsubscribe();
+              resolve(null);
+            }
+          }, 1500);
+
+          const sub = sb.auth.onAuthStateChange((_event, nextSession) => {
+            const nextUser = nextSession?.user || null;
+            if (isAdminUser(nextUser) && !settled) {
+              settled = true;
+              clearTimeout(timer);
+              sub.data.subscription.unsubscribe();
+              resolve(nextUser);
+            }
+          });
+        });
+      }
+
+      const adminUser = await resolveAdminUser();
+      if (!adminUser) {
         window.location.replace("./login.html");
         return;
       }
+
+      appEl.style.display = "block";
 
       const tbody = document.getElementById("studentsBody");
       const totalEl = document.getElementById("totalCount");
