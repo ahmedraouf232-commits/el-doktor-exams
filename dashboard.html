@@ -1185,4 +1185,38 @@
           )
           .subscribe((status) => {
             if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-              setTimeout(startRealtime, 300
+              setTimeout(startRealtime, 3000);
+            }
+          });
+      }
+
+      const origLoad = load;
+      load = async function (silent = false) {
+        if (isLoading) return;
+        isLoading = true;
+        try {
+          await origLoad(silent);
+        } finally {
+          isLoading = false;
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          load(true);
+          if (!realtimeChannel) startRealtime();
+        }
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          load(true);
+        }
+      }, 20000);
+
+      startRealtime();
+      await load(true);
+    })();
+  </script>
+</body>
+</html>
