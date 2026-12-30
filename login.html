@@ -2,98 +2,220 @@
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>تسجيل الدخول — ملزمة الدكتور</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
     body {
-      margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
-      color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-      position: relative; overflow-x: hidden;
+      font-family: 'Cairo', sans-serif;
+      color: #fff;
+      background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      position: relative;
     }
 
-    /* خلفية المواد المتحركة للتحول الرقمي */
+    /* خلفية المواد المتحركة للتحول الرقمي - أكبر وأكثر حركة */
     .bg-icons {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
     .bg-icon {
-      position: absolute; opacity: 0.14; filter: drop-shadow(0 0 8px rgba(255,255,255,0.08));
-      animation: floatIcon var(--dur, 18s) ease-in-out infinite;
+      position: absolute;
+      width: var(--size, 96px);
+      height: var(--size, 96px);
+      opacity: 0.16;
+      filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.14));
+      will-change: transform;
+      animation: floatIcon var(--dur, 14s) ease-in-out infinite alternate;
     }
     @keyframes floatIcon {
-      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg) scale(1); }
-      33% { transform: translateY(-22px) translateX(12px) rotate(7deg) scale(1.05); }
-      66% { transform: translateY(16px) translateX(-14px) rotate(-6deg) scale(0.96); }
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.95);
+      }
+      50% {
+        transform: translate3d(var(--dx, 26px), var(--dy, -28px), 0) rotate(var(--rot, 16deg)) scale(1.1);
+      }
+      100% {
+        transform: translate3d(calc(var(--dx, 26px) * -0.7), calc(var(--dy, -28px) * -0.6), 0) rotate(calc(var(--rot, 16deg) * -0.8)) scale(0.98);
+      }
     }
 
-    /* حاوية الكارت + إضاءة النيون الذهبية الدوارة حول المربع (20 ثانية) */
+    /* حاوية الكارت: عرض مرن للموبايل (360px - 414px) مع هوامش 16px - 24px */
     .card-shell {
-      position: relative; z-index: 2; width: 100%; max-width: 430px; border-radius: 22px;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 414px;
+      border-radius: 22px;
+      isolation: isolate;
     }
-    .neon-border-svg {
-      position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
-      pointer-events: none; z-index: 4; overflow: visible;
+
+    /* إضاءة نيون ذهبية خلفية واسعة ومتدرجة (40 ثانية، مستمرة بلا اختفاء) */
+    .neon-halo-layer {
+      position: absolute;
+      inset: -64px;
+      border-radius: 84px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.52) 64%, rgba(0,0,0,0) 100%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.52) 64%, rgba(0,0,0,0) 100%);
+    }
+
+    .neon-ambient-wash {
+      position: absolute;
+      inset: 52px;
+      border-radius: 32px;
+      box-shadow:
+        0 0 38px 8px rgba(255, 209, 102, 0.14),
+        0 0 84px 20px rgba(245, 158, 11, 0.08);
+    }
+
+    .neon-orbit-rotator {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 225%;
+      height: 225%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: 50% 50%;
+      will-change: transform;
+      animation: neonSpin40s linear infinite;
+    }
+
+    .neon-beam-wide {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 209, 102, 0) 0deg,
+        rgba(255, 209, 102, 0.06) 20deg,
+        rgba(255, 209, 102, 0.34) 50deg,
+        rgba(255, 224, 130, 0.72) 72deg,
+        rgba(255, 209, 102, 0.34) 96deg,
+        rgba(255, 209, 102, 0.06) 128deg,
+        rgba(255, 209, 102, 0) 165deg,
+        rgba(255, 209, 102, 0) 360deg
+      );
+      filter: blur(42px);
+      opacity: 0.92;
+    }
+
+    .neon-beam-core {
+      position: absolute;
+      inset: 16%;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(254, 240, 138, 0) 12deg,
+        rgba(255, 209, 102, 0.5) 56deg,
+        rgba(254, 249, 195, 0.95) 72deg,
+        rgba(255, 209, 102, 0.5) 88deg,
+        rgba(254, 240, 138, 0) 132deg,
+        rgba(254, 240, 138, 0) 360deg
+      );
+      filter: blur(22px);
+    }
+
+    .neon-edge-svg {
+      position: absolute;
+      inset: -1.5px;
+      width: calc(100% + 3px);
+      height: calc(100% + 3px);
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
     }
     .neon-track {
-      fill: none; stroke: rgba(255, 209, 102, 0.22); stroke-width: 1.5;
+      fill: none;
+      stroke: rgba(255, 209, 102, 0.24);
+      stroke-width: 1.4;
     }
-    .neon-beam {
-      fill: none; stroke: #ffd166; stroke-width: 3.2; stroke-linecap: round;
-      stroke-dasharray: 140 1600;
-      filter: drop-shadow(0 0 7px #ffd166) drop-shadow(0 0 16px rgba(245, 158, 11, 0.9));
-      animation: neonOrbit 20s linear infinite;
+    .neon-edge-glow {
+      fill: none;
+      stroke: rgba(255, 224, 130, 0.72);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.75));
+      animation: neonEdgeDash 40s linear infinite;
     }
-    @keyframes neonOrbit {
+    @keyframes neonSpin40s {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes neonEdgeDash {
       from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: -1740; }
+      to   { stroke-dashoffset: calc(var(--perimeter, -1740) * 1px); }
     }
 
     .card {
-      position: relative; z-index: 2; width: 100%;
-      background: rgba(11, 24, 52, 0.95);
-      border: 1px solid rgba(255, 209, 102, 0.28); border-radius: 22px;
-      padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: rgba(11, 24, 52, 0.96);
+      border: 1px solid rgba(255, 209, 102, 0.30);
+      border-radius: 22px;
+      padding: 24px 18px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 28px rgba(255, 209, 102, 0.05);
     }
 
-    /* عنوان ملزمة الدكتور الكبير مع وميض كل 3 ثواني */
+    /* وميض دائري مستمر: من العادي للمتوهج ثم للعادي بدون توقف */
     h1 {
-      margin: 0 0 4px; text-align: center; color: #ffd166;
-      font-size: clamp(2.1rem, 6vw, 2.75rem); font-weight: 900; line-height: 1.15;
-      animation: titleBlink 3s ease-in-out infinite;
+      margin: 0 0 4px;
+      text-align: center;
+      color: #ffd166;
+      font-size: clamp(1.95rem, 8.2vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.15;
+      animation: titleGlowCycle 3.6s ease-in-out infinite alternate;
     }
-    @keyframes titleBlink {
-      0%, 72%, 100% {
-        opacity: 1;
-        text-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+    @keyframes titleGlowCycle {
+      0% {
+        opacity: 0.72;
+        text-shadow: 0 0 4px rgba(255, 209, 102, 0.16);
       }
-      82% {
-        opacity: 0.22;
-        text-shadow: none;
-      }
-      90% {
+      50% {
         opacity: 1;
-        text-shadow: 0 0 26px rgba(255, 209, 102, 0.95), 0 0 42px rgba(245, 158, 11, 0.65);
+        text-shadow: 0 0 18px rgba(255, 209, 102, 0.78), 0 0 34px rgba(245, 158, 11, 0.45);
+      }
+      100% {
+        opacity: 0.72;
+        text-shadow: 0 0 4px rgba(255, 209, 102, 0.16);
       }
     }
 
-    .sub { text-align: center; color: #cbd5e1; font-size: 0.96rem; font-weight: 800; margin-bottom: 10px; }
-    .hero-signup-wrap { text-align: center; margin-bottom: 20px; }
+    .sub { text-align: center; color: #cbd5e1; font-size: 0.94rem; font-weight: 800; margin-bottom: 8px; }
+    .hero-signup-wrap { text-align: center; margin-bottom: 18px; }
     .hero-signup-btn {
       background: none; border: none; color: #ffd166; font-family: inherit;
-      font-size: 1.06rem; font-weight: 900; cursor: pointer; text-decoration: underline;
-      padding: 2px 6px;
+      font-size: 1.04rem; font-weight: 900; cursor: pointer; text-decoration: underline;
+      padding: 4px 8px;
     }
     .hero-signup-btn:hover { color: #fef08a; }
 
-    .field { position: relative; margin-bottom: 13px; }
-    label { display: block; font-size: 0.86rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
+    .field { position: relative; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
     input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
-      width: 100%; padding: 11px 14px; border-radius: 12px; font-family: inherit;
+      width: 100%; padding: 11px 13px; border-radius: 12px; font-family: inherit;
       border: 1.5px solid rgba(255,255,255,0.18); background: #07142b; color: #fff;
-      font-size: 0.95rem; outline: none; transition: border-color .2s;
+      font-size: 0.96rem; outline: none; transition: border-color .2s;
     }
     input:focus { border-color: #ffd166; }
     input.ltr { direction: ltr; text-align: left; }
@@ -114,79 +236,115 @@
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
       z-index: 3; background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.35);
       border-radius: 8px; color: #ffd166; cursor: pointer;
-      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
     }
     .toggle-eye svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .signup-fields { display: none; border-top: 1px dashed rgba(255,209,102,0.3); padding-top: 12px; margin-top: 6px; }
     .signup-fields.show { display: block; }
     .remember {
-      display: flex; align-items: center; gap: 8px; margin: 10px 0 16px;
+      display: flex; align-items: center; gap: 8px; margin: 10px 0 14px;
       font-size: 0.88rem; color: #e2e8f0; cursor: pointer;
     }
-    .remember input { width: 17px; height: 17px; accent-color: #ffd166; cursor: pointer; }
+    .remember input { width: 18px; height: 18px; accent-color: #ffd166; cursor: pointer; }
     .btn-primary {
       width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #eab308, #f59e0b); color: #07142b;
-      font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; margin-bottom: 10px;
+      font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; margin-bottom: 8px;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .links { display: flex; justify-content: flex-end; align-items: center; font-size: 0.9rem; margin-top: 8px; }
-    .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
-    .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; line-height: 1.6; }
+    .links { display: flex; justify-content: flex-end; align-items: center; font-size: 0.9rem; margin-top: 6px; }
+    .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 2px 0; }
+    .msg { min-height: 20px; margin-top: 10px; text-align: center; font-size: 0.86rem; font-weight: 700; line-height: 1.55; }
     .msg.err { color: #fca5a5; }
     .msg.ok { color: #86efac; }
     .restore-btn {
-      display: inline-block; margin-top: 10px; padding: 11px 22px; border-radius: 12px;
-      background: #16a34a; color: #fff; text-decoration: none; font-weight: 900; font-size: 0.95rem;
+      display: inline-block; margin-top: 10px; padding: 10px 20px; border-radius: 12px;
+      background: #16a34a; color: #fff; text-decoration: none; font-weight: 900; font-size: 0.92rem;
       border: none; cursor: pointer;
+    }
+
+    @media (max-width: 390px) {
+      body { padding: 24px 16px; }
+      .card { padding: 22px 15px; border-radius: 20px; }
+      .neon-halo-layer { inset: -48px; }
     }
   </style>
 </head>
 <body>
-  <!-- أيقونات مواد التحول الرقمي المتحركة في الخلفية -->
+  <!-- أيقونات مواد التحول الرقمي الكبيرة والمتحركة بكثافة -->
   <div class="bg-icons" aria-hidden="true">
     <!-- Word -->
-    <svg class="bg-icon" style="top:8%;right:6%;width:64px;--dur:17s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="top:3%;right:2%;--size:108px;--dur:11s;--dx:28px;--dy:24px;--rot:14deg;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#2563eb"/>
+      <path d="M12 16l4 16 4-11 4 11 4-16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg class="bg-icon" style="top:64%;right:-2%;--size:96px;--dur:13s;--dx:-24px;--dy:-22px;--rot:-15deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#2563eb"/>
       <path d="M12 16l4 16 4-11 4 11 4-16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <!-- Excel -->
-    <svg class="bg-icon" style="top:16%;left:8%;width:62px;--dur:21s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="top:5%;left:2%;--size:106px;--dur:12s;--dx:-26px;--dy:26px;--rot:-16deg;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#16a34a"/>
+      <path d="M15 16l12 16M27 16L15 32" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-icon" style="bottom:6%;right:4%;--size:102px;--dur:15s;--dx:20px;--dy:-26px;--rot:18deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#16a34a"/>
       <path d="M15 16l12 16M27 16L15 32" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
     </svg>
     <!-- PowerPoint -->
-    <svg class="bg-icon" style="bottom:14%;right:10%;width:60px;--dur:19s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="top:28%;right:-3%;--size:104px;--dur:10s;--dx:-22px;--dy:20px;--rot:12deg;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#ea580c"/>
+      <path d="M17 32V16h9a5 5 0 0 1 0 10h-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+    </svg>
+    <svg class="bg-icon" style="bottom:28%;left:-2%;--size:98px;--dur:14s;--dx:24px;--dy:-18px;--rot:-14deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#ea580c"/>
       <path d="M17 32V16h9a5 5 0 0 1 0 10h-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
     </svg>
     <!-- Mobile Apps -->
-    <svg class="bg-icon" style="bottom:20%;left:7%;width:56px;--dur:16s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="top:46%;left:1%;--size:94px;--dur:9.5s;--dx:22px;--dy:24px;--rot:15deg;" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="40" rx="5" fill="#0ea5e9"/>
+      <circle cx="24" cy="38" r="2.2" fill="#fff"/>
+    </svg>
+    <svg class="bg-icon" style="top:14%;right:28%;--size:86px;--dur:12.5s;--dx:-18px;--dy:20px;--rot:-12deg;" viewBox="0 0 48 48">
       <rect x="13" y="4" width="22" height="40" rx="5" fill="#0ea5e9"/>
       <circle cx="24" cy="38" r="2.2" fill="#fff"/>
     </svg>
     <!-- IT Basics -->
-    <svg class="bg-icon" style="top:52%;right:4%;width:58px;--dur:23s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="bottom:3%;left:4%;--size:104px;--dur:13.5s;--dx:26px;--dy:-22px;--rot:17deg;" viewBox="0 0 48 48">
       <rect x="8" y="8" width="32" height="32" rx="6" fill="#6366f1"/>
       <rect x="17" y="17" width="14" height="14" rx="2" fill="#fff"/>
     </svg>
     <!-- Web Search -->
-    <svg class="bg-icon" style="top:58%;left:5%;width:58px;--dur:20s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="top:78%;left:26%;--size:98px;--dur:11.5s;--dx:-22px;--dy:-24px;--rot:20deg;" viewBox="0 0 48 48">
       <circle cx="22" cy="22" r="12" stroke="#38bdf8" stroke-width="4" fill="none"/>
       <path d="M31 31l10 10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
     </svg>
     <!-- Cybersecurity -->
-    <svg class="bg-icon" style="bottom:5%;left:45%;width:56px;--dur:22s;" viewBox="0 0 48 48">
+    <svg class="bg-icon" style="bottom:2%;right:32%;--size:102px;--dur:10.5s;--dx:20px;--dy:-25px;--rot:-16deg;" viewBox="0 0 48 48">
+      <path d="M24 5l15 6v11c0 10-6.5 17.5-15 21-8.5-3.5-15-11-15-21V11l15-6z" fill="#f59e0b"/>
+      <circle cx="24" cy="22" r="4" fill="#07142b"/>
+    </svg>
+    <svg class="bg-icon" style="top:3%;left:36%;--size:88px;--dur:14.5s;--dx:-20px;--dy:22px;--rot:13deg;" viewBox="0 0 48 48">
       <path d="M24 5l15 6v11c0 10-6.5 17.5-15 21-8.5-3.5-15-11-15-21V11l15-6z" fill="#f59e0b"/>
       <circle cx="24" cy="22" r="4" fill="#07142b"/>
     </svg>
   </div>
 
   <div class="card-shell">
-    <svg class="neon-border-svg" viewBox="0 0 434 620" preserveAspectRatio="none" aria-hidden="true">
-      <rect class="neon-track" x="2" y="2" width="430" height="616" rx="22" ry="22" />
-      <rect class="neon-beam" x="2" y="2" width="430" height="616" rx="22" ry="22" pathLength="1740" />
+    <!-- إضاءة خلفية واسعة متدرجة تدور 40 ثانية وتستمر بلا اختفاء -->
+    <div class="neon-halo-layer" aria-hidden="true">
+      <div class="neon-ambient-wash"></div>
+      <div class="neon-orbit-rotator">
+        <div class="neon-beam-wide"></div>
+        <div class="neon-beam-core"></div>
+      </div>
+    </div>
+
+    <!-- خط الحافة الذهبي المتزامن -->
+    <svg class="neon-edge-svg" viewBox="0 0 417 620" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="neon-track" x="1.5" y="1.5" width="414" height="617" rx="22" ry="22" />
+      <rect class="neon-edge-glow" x="1.5" y="1.5" width="414" height="617" rx="22" ry="22" pathLength="1740" />
     </svg>
 
     <div class="card">
@@ -276,10 +434,10 @@
       const formTitle = document.getElementById("formTitle");
       const msgBox = document.getElementById("msgBox");
       const waBox = document.getElementById("waBox");
-      const shellEl = document.querySelector(".card-shell");
       const cardEl = document.querySelector(".card");
-      const neonSvg = document.querySelector(".neon-border-svg");
+      const neonSvg = document.querySelector(".neon-edge-svg");
       const neonRects = neonSvg.querySelectorAll("rect");
+      const edgeGlowRect = neonSvg.querySelector(".neon-edge-glow");
 
       const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
       const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.4 6.4C4 8.1 2.4 10.4 1.5 12c1.8 3.2 5.4 7 10.5 7 2.2 0 4.1-.7 5.8-1.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.1 0 8.7 3.8 10.5 7-.6 1.1-1.5 2.4-2.6 3.5"/></svg>`;
@@ -288,7 +446,7 @@
         const w = cardEl.offsetWidth;
         const h = cardEl.offsetHeight;
         if (!w || !h) return;
-        const pad = 2;
+        const pad = 1.5;
         const rw = w + pad * 2;
         const rh = h + pad * 2;
         const perimeter = 2 * (rw + rh);
@@ -297,18 +455,18 @@
         neonSvg.style.width = `${rw}px`;
         neonSvg.style.height = `${rh}px`;
         neonRects.forEach((rect) => {
-          rect.setAttribute("x", pad / 2);
-          rect.setAttribute("y", pad / 2);
-          rect.setAttribute("width", w + pad);
-          rect.setAttribute("height", h + pad);
+          rect.setAttribute("x", pad);
+          rect.setAttribute("y", pad);
+          rect.setAttribute("width", w);
+          rect.setAttribute("height", h);
           rect.setAttribute("rx", 22);
           rect.setAttribute("ry", 22);
-          if (rect.classList.contains("neon-beam")) {
-            const seg = Math.max(120, Math.round(perimeter * 0.14));
-            rect.style.strokeDasharray = `${seg} ${perimeter}`;
-            rect.style.setProperty("--perimeter", `-${perimeter}`);
-          }
         });
+        if (edgeGlowRect) {
+          const seg = Math.max(180, Math.round(perimeter * 0.22));
+          edgeGlowRect.style.strokeDasharray = `${seg} ${perimeter}`;
+          edgeGlowRect.style.setProperty("--perimeter", `${-perimeter}`);
+        }
       }
       new ResizeObserver(syncNeonPath).observe(cardEl);
       window.addEventListener("resize", syncNeonPath);
