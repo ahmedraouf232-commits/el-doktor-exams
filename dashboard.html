@@ -97,29 +97,38 @@
 
     /* تثبيت الأعمدة الثلاثة الأولى: # ثم الإجراءات ثم الطلب */
     .st-0 { position: sticky !important; right: 0; width: 62px; min-width: 62px; z-index: 15; }
-    .st-1 { position: sticky !important; right: 62px; width: 84px; min-width: 84px; z-index: 15; }
-    .st-2 { position: sticky !important; right: 146px; width: 116px; min-width: 116px; z-index: 15; }
+    .st-1 { position: sticky !important; right: 62px; width: 88px; min-width: 88px; z-index: 15; }
+    .st-2 { position: sticky !important; right: 150px; width: 116px; min-width: 116px; z-index: 15; }
     .letter-row .st-0, .letter-row .st-1, .letter-row .st-2 { z-index: 35 !important; background: #cbd5e1; }
     .header-row .st-0, .header-row .st-1, .header-row .st-2 { z-index: 34 !important; background: #0f172a; }
 
-    /* ألوان الصفوف حسب الحالة (قيد الانتظار ذهبي/أصفر افتراضيًا) */
-    tr.colored-approved td { background: #dcfce7; }
-    tr.colored-rejected td { background: #fee2e2; }
-    tr.colored-pending td { background: #fef9c3; }
-    tr.colored-approved td.st-0, tr.colored-approved td.st-1, tr.colored-approved td.st-2 { background: #bbf7d0; }
-    tr.colored-rejected td.st-0, tr.colored-rejected td.st-1, tr.colored-rejected td.st-2 { background: #fecaca; }
-    tr.colored-pending td.st-0, tr.colored-pending td.st-1, tr.colored-pending td.st-2 { background: #fef08a; }
+    /* ألوان الصفوف بعد الإجراء بشفافية 50% — بدون خلفية صفراء لقيد الانتظار */
+    tr.colored-pending td { background: #ffffff; }
+    tr.colored-pending td.st-0, tr.colored-pending td.st-1, tr.colored-pending td.st-2 { background: #f8fafc; }
+
+    tr.colored-approved td { background: rgba(34, 197, 94, 0.5); }
+    tr.colored-approved td.st-0, tr.colored-approved td.st-1, tr.colored-approved td.st-2 { background: rgba(34, 197, 94, 0.5); }
+
+    tr.colored-rejected td { background: rgba(239, 68, 68, 0.5); }
+    tr.colored-rejected td.st-0, tr.colored-rejected td.st-1, tr.colored-rejected td.st-2 { background: rgba(239, 68, 68, 0.5); }
 
     /* تنسيق شرطي للتكرار في العمود الواحد */
-    td.dup-val { background: #fecaca !important; color: #7f1d1d !important; font-weight: 800; }
+    td.dup-val { background: rgba(239, 68, 68, 0.35) !important; color: #7f1d1d !important; font-weight: 800; }
 
-    /* تحديد الخلايا والصفوف بوضوح */
-    td.cell-sel { outline: 2px solid #2563eb !important; outline-offset: -2px; background: rgba(37,99,235,0.24) !important; }
-    tr.row-sel td:not(.st-0):not(.st-1) { background: rgba(37,99,235,0.18) !important; box-shadow: inset 0 1.5px 0 #2563eb, inset 0 -1.5px 0 #2563eb; }
+    /* تحديد الخلايا والصفوف بلون واضح */
+    td.cell-sel {
+      outline: 2px solid #2563eb !important;
+      outline-offset: -2px;
+      background: rgba(37, 99, 235, 0.32) !important;
+      color: #0f172a !important;
+    }
+    tr.row-sel td {
+      background: rgba(37, 99, 235, 0.28) !important;
+      box-shadow: inset 0 1.5px 0 #2563eb, inset 0 -1.5px 0 #2563eb;
+    }
     tr.row-drop-before td { border-top: 3px solid #2563eb !important; }
     tr.row-drop-after td { border-bottom: 3px solid #2563eb !important; }
 
-    /* Ghost موشن للعمود الكامل أثناء السحب */
     .col-ghost {
       position: fixed; pointer-events: none; z-index: 200;
       background: rgba(37,99,235,0.12); border: 2px solid #2563eb;
@@ -149,21 +158,24 @@
       font-size: 0.68rem; padding: 1px 4px; cursor: pointer; line-height: 1.2;
     }
 
-    /* شبكة أزرار الإجراءات: 3 في الصف الأول + 2 في الثاني */
-    .act-grid { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+    /* أزرار الإجراءات بأيقونات SVG نظيفة */
+    .act-grid { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
     .ic {
-      width: 24px; height: 21px; padding: 0; border: none; border-radius: 4px;
-      color: #fff; font-size: 0.74rem; font-weight: 900; cursor: pointer;
+      width: 24px; height: 22px; padding: 0; border-radius: 5px;
+      font-weight: 900; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid transparent; transition: transform 0.1s ease;
     }
-    .ic-ok { background: #16a34a; }
-    .ic-pend { background: #d97706; }
-    .ic-no { background: #ea580c; }
-    .ic-ed { background: #2563eb; }
-    .ic-dl { background: #dc2626; }
+    .ic:hover { transform: scale(1.06); }
+    .ic svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .ic-ok   { color: #15803d; background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); }
+    .ic-pend { color: #b45309; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); }
+    .ic-no   { color: #c2410c; background: rgba(234, 88, 12, 0.16); border-color: rgba(234, 88, 12, 0.45); }
+    .ic-ed   { color: #1d4ed8; background: rgba(37, 99, 235, 0.16); border-color: rgba(37, 99, 235, 0.45); }
+    .ic-dl   { color: #dc2626; background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.45); }
 
     .badge { padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.72rem; display: inline-block; }
-    .b-pending { background: #fde047; color: #713f12; border: 1px solid #eab308; }
+    .b-pending { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .b-approved { background: #86efac; color: #14532d; }
     .b-rejected { background: #fca5a5; color: #7f1d1d; }
 
@@ -188,12 +200,26 @@
       width: 100%; margin-bottom: 10px; padding: 8px 10px;
       border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit;
     }
-    .toast {
-      position: fixed; bottom: 18px; left: 18px; z-index: 120;
-      background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 10px;
-      font-size: 0.84rem; font-weight: 700; display: none;
+
+    /* بوب أب ملون في الجنب فوق يختفي تلقائيًا بعد 5 ثواني */
+    .toast-stack {
+      position: fixed; top: 16px; left: 16px; z-index: 160;
+      display: flex; flex-direction: column; gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
     }
-    .toast.show { display: block; }
+    .toast {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; padding: 11px 16px; border-radius: 11px;
+      font-size: 0.85rem; font-weight: 800;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.25);
+      opacity: 1; transform: translateY(0);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .toast.success { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .toast.warn    { background: linear-gradient(135deg, #d97706, #b45309); }
+    .toast.error   { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .toast.hide    { opacity: 0; transform: translateY(-10px); }
   </style>
 </head>
 <body>
@@ -279,7 +305,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
   <script>
     (async function () {
@@ -295,6 +321,14 @@
         return;
       }
       document.getElementById("app").style.display = "block";
+
+      const ICONS = {
+        ok:   `<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`,
+        pend: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        no:   `<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+        ed:   `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`,
+        dl:   `<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`
+      };
 
       const DEFAULT_COLS = [
         { key: "whatsapp", label: "الموبايل", width: 116, hidden: false, ltr: true },
@@ -320,7 +354,6 @@
       let sortKey = null, sortDir = 1;
       let modalMode = "add", editingId = null;
 
-      // تحديد الخلايا والصفوف (بدون draggable على الصفوف!)
       let dragCellStart = null, dragCellEnd = null, isDraggingCells = false;
       let rowAnchorIdx = null, isDraggingRowRange = false;
       let selectedRows = new Set();
@@ -328,7 +361,7 @@
       let menuColKey = null;
 
       let colDragState = null;
-      let rowDragState = null; // سحب الصفوف من ⋮⋮ فقط
+      let rowDragState = null;
 
       const thead = document.getElementById("thead");
       const tbody = document.getElementById("tbody");
@@ -336,12 +369,17 @@
       const colGhost = document.getElementById("colGhost");
       const searchInput = document.getElementById("searchInput");
 
-      function showToast(txt) {
-        const t = document.getElementById("toast");
-        t.textContent = txt;
-        t.classList.add("show");
-        clearTimeout(t._tm);
-        t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+      function showToast(txt, type = "info") {
+        const stack = document.getElementById("toastStack");
+        if (!stack) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = txt;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.classList.add("hide");
+          setTimeout(() => el.remove(), 360);
+        }, 5000);
       }
 
       function loadCols() {
@@ -403,13 +441,29 @@
         });
       }
 
-      async function load() {
+      function updateCounts() {
+        cAll.textContent = rows.length;
+        cPend.textContent = rows.filter(r => (r.approval_status || "pending") === "pending").length;
+        cApp.textContent = rows.filter(r => r.approval_status === "approved").length;
+        cRej.textContent = rows.filter(r => r.approval_status === "rejected").length;
+      }
+
+      function updateBulkBar() {
+        bulkCount.textContent = selectedRows.size;
+        bulkBar.classList.toggle("show", selectedRows.size > 0);
+      }
+
+      async function load(silent = false) {
         const { data, error } = await sb.from("students").select("*").order("created_at", { ascending: false });
-        if (error) { alert("تعذر تحميل البيانات: " + error.message); return; }
+        if (error) {
+          showToast("تعذر تحميل البيانات: " + error.message, "error");
+          return;
+        }
         rows = applySavedOrder(data || []);
         rowOrder = rows.map(r => r.id);
         saveRowOrder();
         renderAll();
+        if (!silent) showToast("تم تحديث البيانات", "info");
       }
 
       function visibleCols() { return cols.filter(c => !c.hidden); }
@@ -456,6 +510,33 @@
                r <= Math.max(dragCellStart.r, dragCellEnd.r) &&
                c >= Math.min(dragCellStart.c, dragCellEnd.c) &&
                c <= Math.max(dragCellStart.c, dragCellEnd.c);
+      }
+
+      function paintCells() {
+        tbody.querySelectorAll("td.data-cell").forEach(td => {
+          const r = +td.dataset.r, c = +td.dataset.c;
+          const colKey = visibleCols()[c]?.key;
+          td.classList.toggle("cell-sel", inCellRange(r, c) || (selectedColKey && selectedColKey === colKey));
+        });
+      }
+
+      function paintRows() {
+        tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+          tr.classList.toggle("row-sel", selectedRows.has(String(tr.dataset.id)));
+        });
+      }
+
+      function renderHiddenPills() {
+        const hidden = cols.filter(c => c.hidden);
+        hiddenColsBar.innerHTML = hidden.map(c =>
+          `<button class="pill" type="button" data-show-col="${c.key}">إظهار ${esc(c.label)} +</button>`
+        ).join("");
+        hiddenColsBar.querySelectorAll("[data-show-col]").forEach(b => {
+          b.onclick = () => {
+            const col = cols.find(x => x.key === b.dataset.showCol);
+            if (col) { col.hidden = false; saveCols(); renderAll(); }
+          };
+        });
       }
 
       function renderHead() {
@@ -590,11 +671,11 @@
               </td>
               <td class="st-1">
                 <div class="act-grid">
-                  <button class="ic ic-ok" title="موافقة" onclick="setStatus('${esc(r.id)}','approved')">✓</button>
-                  <button class="ic ic-pend" title="قيد الانتظار" onclick="setStatus('${esc(r.id)}','pending')">⏳</button>
-                  <button class="ic ic-no" title="رفض" onclick="setStatus('${esc(r.id)}','rejected')">✕</button>
-                  <button class="ic ic-ed" title="تعديل" onclick="openEdit('${esc(r.id)}')">✎</button>
-                  <button class="ic ic-dl" title="حذف" onclick="delRow('${esc(r.id)}')">🗑</button>
+                  <button class="ic ic-ok" type="button" title="موافقة" data-act-status="approved" data-id="${esc(r.id)}">${ICONS.ok}</button>
+                  <button class="ic ic-pend" type="button" title="قيد الانتظار" data-act-status="pending" data-id="${esc(r.id)}">${ICONS.pend}</button>
+                  <button class="ic ic-no" type="button" title="رفض" data-act-status="rejected" data-id="${esc(r.id)}">${ICONS.no}</button>
+                  <button class="ic ic-ed" type="button" title="تعديل" data-act-edit="${esc(r.id)}">${ICONS.ed}</button>
+                  <button class="ic ic-dl" type="button" title="حذف" data-act-del="${esc(r.id)}">${ICONS.dl}</button>
                 </div>
               </td>
               <td class="st-2">${badge(st)}</td>
@@ -603,7 +684,16 @@
           `;
         }).join("") || '<tr><td colspan="10">لا توجد بيانات</td></tr>';
 
-        // تحديد الخلايا بالسحب في أي اتجاه (الآن حر 100% لأن الصفوف ليست draggable)
+        tbody.querySelectorAll("[data-act-status]").forEach(btn => {
+          btn.onclick = () => setStatus(btn.dataset.id, btn.dataset.actStatus);
+        });
+        tbody.querySelectorAll("[data-act-edit]").forEach(btn => {
+          btn.onclick = () => openEdit(btn.dataset.actEdit);
+        });
+        tbody.querySelectorAll("[data-act-del]").forEach(btn => {
+          btn.onclick = () => delRow(btn.dataset.actDel);
+        });
+
         tbody.querySelectorAll("td.data-cell").forEach(td => {
           td.addEventListener("mousedown", (e) => {
             if (e.button !== 0) return;
@@ -624,7 +714,6 @@
           });
         });
 
-        // سحب الصف لتحريك مكانه من ⋮⋮ فقط
         tbody.querySelectorAll(".row-grip").forEach(grip => {
           grip.addEventListener("mousedown", (e) => {
             if (e.button !== 0) return;
@@ -641,7 +730,6 @@
           });
         });
 
-        // تحديد الصفوف من الترقيم (سحب عمودي / ضغطة / Ctrl)
         tbody.querySelectorAll(".row-num").forEach(numEl => {
           const tr = numEl.closest("tr");
           const id = String(tr.dataset.id);
@@ -668,7 +756,7 @@
         });
 
         tbody.querySelectorAll("tr[data-ridx]").forEach(tr => {
-          tr.addEventListener("mouseenter", (e) => {
+          tr.addEventListener("mouseenter", () => {
             if (isDraggingRowRange && rowAnchorIdx !== null) {
               const list = getList();
               const a = Math.min(rowAnchorIdx, +tr.dataset.ridx);
@@ -681,182 +769,163 @@
               paintRows();
             }
             if (rowDragState) {
-              tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before","row-drop-after"));
-              const tid = String(tr.dataset.id);
-              if (!rowDragState.movingIds.includes(tid)) {
-                const rect = tr.getBoundingClientRect();
-                const after = e.clientY > rect.top + rect.height / 2;
-                rowDragState.targetId = tid;
-                rowDragState.after = after;
-                tr.classList.add(after ? "row-drop-after" : "row-drop-before");
+              tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before", "row-drop-after"));
+              const targetId = String(tr.dataset.id);
+              if (!rowDragState.movingIds.includes(targetId)) {
+                tr.classList.add("row-drop-before");
+                rowDragState.targetId = targetId;
               }
             }
           });
         });
       }
 
-      function paintCells() {
-        tbody.querySelectorAll("td.data-cell").forEach(td => {
-          td.classList.toggle("cell-sel", inCellRange(+td.dataset.r, +td.dataset.c));
-        });
-      }
-      function paintRows() {
-        tbody.querySelectorAll("tr[data-id]").forEach(tr => {
-          tr.classList.toggle("row-sel", selectedRows.has(String(tr.dataset.id)));
-        });
-      }
-      function updateBulkBar() {
-        const bar = document.getElementById("bulkBar");
-        document.getElementById("bulkCount").textContent = selectedRows.size;
-        bar.classList.toggle("show", selectedRows.size > 1);
-      }
-
-      function renderHiddenBar() {
-        const bar = document.getElementById("hiddenColsBar");
-        const hidden = cols.filter(c => c.hidden);
-        bar.innerHTML = hidden.map(c => `<button class="pill" data-show-col="${c.key}">إظهار ${esc(c.label)} +</button>`).join("");
-        bar.querySelectorAll("[data-show-col]").forEach(b => {
-          b.onclick = () => {
-            const col = cols.find(x => x.key === b.dataset.showCol);
-            if (col) col.hidden = false;
-            saveCols();
-            renderAll();
-          };
-        });
-      }
-
       function renderAll() {
         syncPrefsUI();
-        document.getElementById("cAll").textContent = rows.length;
-        document.getElementById("cPend").textContent = rows.filter(r => (r.approval_status || "pending") === "pending").length;
-        document.getElementById("cApp").textContent = rows.filter(r => r.approval_status === "approved").length;
-        document.getElementById("cRej").textContent = rows.filter(r => r.approval_status === "rejected").length;
+        updateCounts();
         updateBulkBar();
-        renderHiddenBar();
+        renderHiddenPills();
         renderHead();
         renderBody();
       }
 
-      function buildExcelText() {
-        const list = getList();
-        const vCols = visibleCols();
-        let lines = [];
-
-        if (selectedColKey) {
-          lines = list.map(r => cleanCellForExcel(selectedColKey === "created_at" ? fmtDate(r.created_at) : r[selectedColKey]));
-        } else if (dragCellStart && dragCellEnd) {
-          const r0 = Math.min(dragCellStart.r, dragCellEnd.r), r1 = Math.max(dragCellStart.r, dragCellEnd.r);
-          const c0 = Math.min(dragCellStart.c, dragCellEnd.c), c1 = Math.max(dragCellStart.c, dragCellEnd.c);
-          for (let r = r0; r <= r1; r++) {
-            const row = list[r];
-            if (!row) continue;
-            const cells = [];
-            for (let c = c0; c <= c1; c++) {
-              const col = vCols[c];
-              if (col) cells.push(cleanCellForExcel(col.key === "created_at" ? fmtDate(row.created_at) : row[col.key]));
-            }
-            lines.push(cells.join("\t"));
-          }
-        } else if (selectedRows.size) {
-          list.filter(r => selectedRows.has(String(r.id))).forEach(r => {
-            lines.push(vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t"));
-          });
+      async function setStatus(id, st) {
+        pushUndo();
+        const payload = {
+          approval_status: st,
+          rejection_reason: st === "rejected" ? REJECT_MSG : null
+        };
+        const { error } = await sb.from("students").update(payload).eq("id", id);
+        if (error) {
+          showToast("تعذر تحديث الحالة: " + error.message, "error");
+          return;
         }
-        return lines.join("\n");
+        const row = rows.find(r => String(r.id) === String(id));
+        if (row) Object.assign(row, payload);
+        renderAll();
+        showToast(st === "approved" ? "تمت الموافقة على الطلب" : st === "rejected" ? "تم رفض الطلب" : "تم إعادته لقيد الانتظار", st === "approved" ? "success" : st === "rejected" ? "error" : "warn");
       }
 
-      function copyExcelRange() {
-        const text = buildExcelText();
-        if (!text) { showToast("حدد خلايا أو صفوف أولاً"); return; }
-        navigator.clipboard?.writeText(text).then(() => showToast("تم النسخ بصيغة إكسل")).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-          showToast("تم النسخ بصيغة إكسل");
-        });
+      async function delRow(id) {
+        if (!confirm("هل أنت متأكد من حذف هذا الطلب؟")) return;
+        pushUndo();
+        const { error } = await sb.from("students").delete().eq("id", id);
+        if (error) {
+          showToast("تعذر الحذف: " + error.message + " (تأكد من سياسة DELETE في RLS)", "error");
+          return;
+        }
+        rows = rows.filter(r => String(r.id) !== String(id));
+        selectedRows.delete(String(id));
+        renderAll();
+        showToast("تم حذف الطلب", "warn");
       }
+
+      function openAdd() {
+        modalMode = "add"; editingId = null;
+        modalTitle.textContent = "إضافة طلب جديد";
+        fWa.value = fNid.value = fEmail.value = fPass.value = "";
+        fStatus.value = "pending";
+        formModal.classList.add("open");
+      }
+
+      function openEdit(id) {
+        const r = rows.find(x => String(x.id) === String(id));
+        if (!r) return;
+        modalMode = "edit"; editingId = id;
+        modalTitle.textContent = "تعديل بيانات الطالب";
+        fWa.value = r.whatsapp || "";
+        fNid.value = r.national_id || "";
+        fEmail.value = r.email || "";
+        fPass.value = r.raw_password || "";
+        fStatus.value = r.approval_status || "pending";
+        formModal.classList.add("open");
+      }
+
+      saveModal.onclick = async () => {
+        const payload = {
+          whatsapp: fWa.value.trim(),
+          national_id: fNid.value.trim(),
+          email: fEmail.value.trim(),
+          raw_password: fPass.value.trim(),
+          approval_status: fStatus.value,
+          rejection_reason: fStatus.value === "rejected" ? REJECT_MSG : null
+        };
+        pushUndo();
+        if (modalMode === "add") {
+          const { error } = await sb.from("students").insert(payload);
+          if (error) { showToast("تعذر الإضافة: " + error.message, "error"); return; }
+          showToast("تمت إضافة الطلب", "success");
+        } else {
+          const { error } = await sb.from("students").update(payload).eq("id", editingId);
+          if (error) { showToast("تعذر التعديل: " + error.message, "error"); return; }
+          showToast("تم حفظ التعديلات", "success");
+        }
+        formModal.classList.remove("open");
+        await load(true);
+      };
+
+      cancelModal.onclick = () => formModal.classList.remove("open");
+      openAddBtn.onclick = openAdd;
 
       document.addEventListener("mousemove", (e) => {
-        if (!colDragState) return;
-        colGhost.style.left = (e.clientX - 60) + "px";
-        colGhost.style.top = (e.clientY - 14) + "px";
-
-        thead.querySelectorAll(".col-drop-before,.col-drop-after,.col-drop-col-before,.col-drop-col-after")
-          .forEach(el => el.classList.remove("col-drop-before","col-drop-after","col-drop-col-before","col-drop-col-after"));
-
-        const targetTh = [...thead.querySelectorAll(".letter-row th[data-letter-col]")].find(th => {
-          const r = th.getBoundingClientRect();
-          return e.clientX >= r.left && e.clientX <= r.right;
-        });
-        if (targetTh && targetTh.dataset.letterCol !== colDragState.key) {
-          const r = targetTh.getBoundingClientRect();
-          const after = e.clientX < r.left + r.width / 2;
-          colDragState.targetKey = targetTh.dataset.letterCol;
-          colDragState.after = after;
-          targetTh.classList.add(after ? "col-drop-after" : "col-drop-before");
-          const hdrTh = thead.querySelector(`.header-row th[data-col="${targetTh.dataset.letterCol}"]`);
-          if (hdrTh) hdrTh.classList.add(after ? "col-drop-col-after" : "col-drop-col-before");
-        } else {
-          colDragState.targetKey = null;
+        if (colDragState) {
+          colGhost.style.left = (e.clientX - 60) + "px";
+          colGhost.style.top = (e.clientY - 14) + "px";
+          thead.querySelectorAll("[data-letter-col]").forEach(th => th.classList.remove("col-drop-before", "col-drop-after"));
+          const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-letter-col]");
+          if (el && el.dataset.letterCol !== colDragState.key) {
+            const rect = el.getBoundingClientRect();
+            const after = e.clientX < rect.left + rect.width / 2;
+            colDragState.targetKey = el.dataset.letterCol;
+            colDragState.after = after;
+            el.classList.add(after ? "col-drop-after" : "col-drop-before");
+          }
         }
       });
 
       document.addEventListener("mouseup", () => {
         isDraggingCells = false;
         isDraggingRowRange = false;
-        rowAnchorIdx = null;
-
-        if (rowDragState) {
-          const { movingIds, targetId, after } = rowDragState;
-          rowDragState = null;
-          tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before","row-drop-after"));
-          if (targetId && !movingIds.includes(targetId)) {
-            pushUndo();
-            const moving = rows.filter(r => movingIds.includes(String(r.id)));
-            const remaining = rows.filter(r => !movingIds.includes(String(r.id)));
-            let idx = remaining.findIndex(r => String(r.id) === targetId);
-            if (idx === -1) idx = remaining.length;
-            if (after) idx += 1;
-            remaining.splice(idx, 0, ...moving);
-            rows = remaining;
-            rowOrder = rows.map(r => r.id);
-            saveRowOrder();
-            sortKey = null;
-            renderAll();
-          }
-        }
 
         if (colDragState) {
           const { key, targetKey, after } = colDragState;
-          colDragState = null;
-          colGhost.style.display = "none";
-          thead.querySelectorAll(".col-drop-before,.col-drop-after,.col-drop-col-before,.col-drop-col-after")
-            .forEach(el => el.classList.remove("col-drop-before","col-drop-after","col-drop-col-before","col-drop-col-after"));
           if (targetKey && targetKey !== key) {
-            pushUndo();
-            const from = cols.findIndex(c => c.key === key);
-            let to = cols.findIndex(c => c.key === targetKey);
-            const [m] = cols.splice(from, 1);
-            if (after) to = cols.findIndex(c => c.key === targetKey) + 1;
-            cols.splice(Math.max(0, to), 0, m);
+            const fromIdx = cols.findIndex(c => c.key === key);
+            const item = cols.splice(fromIdx, 1)[0];
+            let toIdx = cols.findIndex(c => c.key === targetKey);
+            if (after) toIdx++;
+            cols.splice(Math.max(0, Math.min(cols.length, toIdx)), 0, item);
             saveCols();
             renderAll();
           }
+          colDragState = null;
+          colGhost.style.display = "none";
+          thead.querySelectorAll(".col-drop-before,.col-drop-after").forEach(x => x.classList.remove("col-drop-before", "col-drop-after"));
+        }
+
+        if (rowDragState) {
+          const { movingIds, targetId } = rowDragState;
+          if (targetId && !movingIds.includes(targetId)) {
+            pushUndo();
+            const movingSet = new Set(movingIds);
+            const movingRows = rows.filter(r => movingSet.has(String(r.id)));
+            const rest = rows.filter(r => !movingSet.has(String(r.id)));
+            const tIdx = rest.findIndex(r => String(r.id) === String(targetId));
+            rest.splice(Math.max(0, tIdx), 0, ...movingRows);
+            rows = rest;
+            rowOrder = rows.map(r => r.id);
+            saveRowOrder();
+            renderAll();
+            showToast("تم نقل الصفوف", "info");
+          }
+          rowDragState = null;
+          tbody.querySelectorAll(".row-drop-before,.row-drop-after").forEach(x => x.classList.remove("row-drop-before", "row-drop-after"));
         }
       });
 
-      document.addEventListener("click", () => colMenu.classList.remove("open"));
-      document.addEventListener("copy", (e) => {
-        if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
-        const text = buildExcelText();
-        if (!text) return;
-        e.clipboardData.setData("text/plain", text);
-        e.preventDefault();
-        showToast("تم النسخ بصيغة إكسل");
-      });
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
-          if (document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
-          copyExcelRange();
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#colMenu") && !e.target.closest("[data-menu-col]")) {
+          colMenu.classList.remove("open");
         }
       });
 
@@ -865,173 +934,167 @@
           const act = item.dataset.act;
           const idx = cols.findIndex(c => c.key === menuColKey);
           if (idx === -1) return;
-          pushUndo();
           if (act === "sort-asc") { sortKey = menuColKey; sortDir = 1; }
           if (act === "sort-desc") { sortKey = menuColKey; sortDir = -1; }
-          if (act === "move-left" && idx > 0) { const [m] = cols.splice(idx, 1); cols.splice(idx - 1, 0, m); }
-          if (act === "move-right" && idx < cols.length - 1) { const [m] = cols.splice(idx, 1); cols.splice(idx + 1, 0, m); }
-          if (act === "hide") cols[idx].hidden = true;
-          if (act === "copy-col") { selectedColKey = menuColKey; copyExcelRange(); }
-          saveCols();
+          if (act === "move-left" && idx > 0) { [cols[idx - 1], cols[idx]] = [cols[idx], cols[idx - 1]]; saveCols(); }
+          if (act === "move-right" && idx < cols.length - 1) { [cols[idx + 1], cols[idx]] = [cols[idx], cols[idx + 1]]; saveCols(); }
+          if (act === "hide") { cols[idx].hidden = true; saveCols(); }
+          if (act === "copy-col") {
+            const text = getList().map(r => cleanCellForExcel(menuColKey === "created_at" ? fmtDate(r.created_at) : r[menuColKey])).join("\n");
+            navigator.clipboard?.writeText(text);
+            showToast("تم نسخ العمود", "info");
+          }
           colMenu.classList.remove("open");
           renderAll();
         };
       });
 
-      window.setStatus = async (id, st) => {
-        pushUndo();
-        const payload = { approval_status: st };
-        if (st === "rejected") payload.rejection_reason = REJECT_MSG;
-        else payload.rejection_reason = null;
-
-        const { error } = await sb.from("students").update(payload).eq("id", id);
-        if (error) { alert("تعذر تحديث الحالة: " + error.message); return; }
-        showToast(st === "approved" ? "تمت الموافقة وفتح الامتحانات" : st === "rejected" ? "تم الرفض وإرسال تنبيه الدفع" : "تمت الإعادة إلى قيد الانتظار");
-        load();
-      };
-
-      window.delRow = async (id) => {
-        if (!confirm("حذف الطلب نهائيًا من الداتا بيز والجدول؟")) return;
-        pushUndo();
-        const { error } = await sb.from("students").delete().eq("id", id);
-        if (error) alert("تعذر الحذف: " + error.message);
-        else load();
-      };
-
-      const formModal = document.getElementById("formModal");
-      document.getElementById("openAddBtn").onclick = () => {
-        modalMode = "add"; editingId = null;
-        modalTitle.textContent = "إضافة طلب جديد";
-        fWa.value = fNid.value = fEmail.value = fPass.value = "";
-        fStatus.value = "pending";
-        formModal.classList.add("open");
-      };
-      window.openEdit = (id) => {
-        const r = rows.find(x => String(x.id) === String(id));
-        if (!r) return;
-        modalMode = "edit"; editingId = r.id;
-        modalTitle.textContent = "تعديل بيانات الطالب";
-        fWa.value = r.whatsapp || ""; fNid.value = r.national_id || "";
-        fEmail.value = r.email || ""; fPass.value = r.raw_password || "";
-        fStatus.value = r.approval_status || "pending";
-        formModal.classList.add("open");
-      };
-      cancelModal.onclick = () => formModal.classList.remove("open");
-      saveModal.onclick = async () => {
-        const wa = fWa.value.replace(/\D/g, "").slice(0, 11);
-        const nid = fNid.value.replace(/\D/g, "").slice(0, 14);
-        const email = fEmail.value.trim().toLowerCase();
-        const pass = fPass.value.trim();
-        const st = fStatus.value;
-
-        if (!/^01[0-9]{9}$/.test(wa)) { alert("رقم الموبايل يجب أن يكون 11 رقمًا ويبدأ بـ 01."); return; }
-        if (!/^[0-9]{14}$/.test(nid)) { alert("الرقم القومي يجب أن يكون 14 رقمًا."); return; }
-        if (!email) { alert("أدخل البريد الإلكتروني."); return; }
-
-        pushUndo();
-        if (modalMode === "add") {
-          const { error } = await sb.from("students").insert({
-            id: crypto.randomUUID(),
-            whatsapp: wa, national_id: nid, email, raw_password: pass,
-            approval_status: st,
-            rejection_reason: st === "rejected" ? REJECT_MSG : null
-          });
-          if (error) { alert("تعذر إضافة الطلب: " + error.message); return; }
-          showToast("تمت إضافة الطلب");
-        } else {
-          const { error } = await sb.from("students").update({
-            whatsapp: wa, national_id: nid, email, raw_password: pass,
-            approval_status: st,
-            rejection_reason: st === "rejected" ? REJECT_MSG : null
-          }).eq("id", editingId);
-          if (error) { alert("تعذر حفظ التعديل: " + error.message); return; }
-          showToast("تم حفظ التعديلات");
-        }
-        formModal.classList.remove("open");
-        load();
-      };
-
-      async function bulkSetStatus(st) {
-        const ids = [...selectedRows];
-        if (!ids.length) return;
-        pushUndo();
-        const payload = { approval_status: st, rejection_reason: st === "rejected" ? REJECT_MSG : null };
-        const { error } = await sb.from("students").update(payload).in("id", ids);
-        if (error) { alert("تعذر التنفيذ الجماعي: " + error.message); return; }
-        showToast("تم تحديث الصفوف المحددة");
-        load();
-      }
-      bulkApprove.onclick = () => bulkSetStatus("approved");
-      bulkPending.onclick = () => bulkSetStatus("pending");
-      bulkReject.onclick = () => bulkSetStatus("rejected");
-      bulkMoveTop.onclick = () => {
-        pushUndo();
-        const moving = rows.filter(r => selectedRows.has(String(r.id)));
-        const rest = rows.filter(r => !selectedRows.has(String(r.id)));
-        rows = [...moving, ...rest];
-        rowOrder = rows.map(r => r.id); saveRowOrder(); sortKey = null;
-        renderAll();
-      };
-      bulkDelete.onclick = async () => {
-        const ids = [...selectedRows];
-        if (!ids.length || !confirm(`حذف ${ids.length} صف نهائيًا؟`)) return;
-        pushUndo();
-        const { error } = await sb.from("students").delete().in("id", ids);
-        if (error) { alert("تعذر الحذف: " + error.message); return; }
-        selectedRows.clear();
-        load();
-      };
-
-      document.querySelectorAll(".toolbar [data-f]").forEach(b => b.onclick = () => {
-        prefs.filter = b.dataset.f;
-        savePrefs();
-        renderAll();
+      document.querySelectorAll(".toolbar [data-f]").forEach(btn => {
+        btn.onclick = () => { prefs.filter = btn.dataset.f; savePrefs(); renderAll(); };
       });
+      dupToggleBtn.onclick = () => { prefs.highlightDup = !prefs.highlightDup; savePrefs(); renderAll(); };
+      wrapToggleBtn.onclick = () => { prefs.wrapText = !prefs.wrapText; savePrefs(); renderAll(); };
+      alignToggleBtn.onclick = () => {
+        const order = ["center", "right", "left"];
+        prefs.textAlign = order[(order.indexOf(prefs.textAlign) + 1) % order.length];
+        savePrefs(); renderAll();
+      };
+      fontDecBtn.onclick = () => { prefs.fontSize = Math.max(10, prefs.fontSize - 1); savePrefs(); renderAll(); };
+      fontIncBtn.onclick = () => { prefs.fontSize = Math.min(20, prefs.fontSize + 1); savePrefs(); renderAll(); };
+      searchInput.oninput = renderBody;
+      refreshBtn.onclick = () => load(false);
+
+      clearSelBtn.onclick = () => {
+        dragCellStart = dragCellEnd = null;
+        selectedColKey = null;
+        selectedRows.clear();
+        updateBulkBar();
+        paintCells();
+        paintRows();
+      };
+
+      resetViewBtn.onclick = () => {
+        cols = DEFAULT_COLS.map(c => ({ ...c }));
+        prefs = { ...DEFAULT_PREFS };
+        rowOrder = [];
+        sortKey = null;
+        saveCols(); savePrefs(); saveRowOrder();
+        load(true);
+      };
 
       undoBtn.onclick = () => {
         if (!undoStack.length) return;
         redoStack.push(JSON.stringify({ rows, rowOrder }));
-        const snap = JSON.parse(undoStack.pop());
-        rows = snap.rows; rowOrder = snap.rowOrder; saveRowOrder();
-        renderAll();
+        const prev = JSON.parse(undoStack.pop());
+        rows = prev.rows; rowOrder = prev.rowOrder;
+        saveRowOrder(); renderAll();
       };
       redoBtn.onclick = () => {
         if (!redoStack.length) return;
         undoStack.push(JSON.stringify({ rows, rowOrder }));
-        const snap = JSON.parse(redoStack.pop());
-        rows = snap.rows; rowOrder = snap.rowOrder; saveRowOrder();
-        renderAll();
+        const next = JSON.parse(redoStack.pop());
+        rows = next.rows; rowOrder = next.rowOrder;
+        saveRowOrder(); renderAll();
       };
-      copyBtn.onclick = copyExcelRange;
-      clearSelBtn.onclick = () => { dragCellStart = dragCellEnd = null; selectedColKey = null; selectedRows.clear(); renderAll(); };
-      resetViewBtn.onclick = () => {
-        cols = DEFAULT_COLS.map(c => ({ ...c }));
-        prefs = { ...DEFAULT_PREFS };
-        rowOrder = []; sortKey = null;
-        saveCols(); savePrefs(); saveRowOrder();
-        load();
+
+      copyBtn.onclick = () => {
+        const list = getList();
+        const vCols = visibleCols();
+        let tsv = "";
+        if (dragCellStart && dragCellEnd) {
+          const r1 = Math.min(dragCellStart.r, dragCellEnd.r), r2 = Math.max(dragCellStart.r, dragCellEnd.r);
+          const c1 = Math.min(dragCellStart.c, dragCellEnd.c), c2 = Math.max(dragCellStart.c, dragCellEnd.c);
+          const lines = [];
+          for (let r = r1; r <= r2; r++) {
+            const row = list[r]; if (!row) continue;
+            const vals = [];
+            for (let c = c1; c <= c2; c++) {
+              const col = vCols[c]; if (!col) continue;
+              vals.push(cleanCellForExcel(col.key === "created_at" ? fmtDate(row.created_at) : row[col.key]));
+            }
+            lines.push(vals.join("\t"));
+          }
+          tsv = lines.join("\n");
+        } else {
+          tsv = list.map(r => vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t")).join("\n");
+        }
+        navigator.clipboard?.writeText(tsv);
+        showToast("تم النسخ لصيغة إكسل", "info");
       };
-      dupToggleBtn.onclick = () => { prefs.highlightDup = !prefs.highlightDup; savePrefs(); renderAll(); };
-      wrapToggleBtn.onclick = () => { prefs.wrapText = !prefs.wrapText; savePrefs(); renderAll(); };
-      alignToggleBtn.onclick = () => {
-        prefs.textAlign = prefs.textAlign === "center" ? "right" : prefs.textAlign === "right" ? "left" : "center";
-        savePrefs(); renderAll();
-      };
-      fontDecBtn.onclick = () => { prefs.fontSize = Math.max(11, prefs.fontSize - 1); savePrefs(); renderAll(); };
-      fontIncBtn.onclick = () => { prefs.fontSize = Math.min(18, prefs.fontSize + 1); savePrefs(); renderAll(); };
-      refreshBtn.onclick = load;
-      logoutBtn.onclick = async () => { await sb.auth.signOut(); window.location.replace("./login.html"); };
+
       exportBtn.onclick = () => {
-        const out = [["whatsapp","national_id","email","password","status","created_at"]];
-        rows.forEach(r => out.push([r.whatsapp,r.national_id,r.email,r.raw_password||"",r.approval_status||"pending",r.created_at||""]));
-        const csv = "\uFEFF" + out.map(l => l.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+        const list = getList();
+        const vCols = visibleCols();
+        const csv = [
+          vCols.map(c => `"${c.label}"`).join(","),
+          ...list.map(r => vCols.map(c => `"${cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key]).replace(/"/g, '""')}"`).join(","))
+        ].join("\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.href = URL.createObjectURL(blob);
         a.download = "students.csv";
         a.click();
       };
-      searchInput.addEventListener("input", renderAll);
-      load();
+
+      logoutBtn.onclick = async () => {
+        await sb.auth.signOut();
+        window.location.replace("./login.html");
+      };
+
+      bulkApprove.onclick = async () => {
+        const ids = [...selectedRows];
+        const { error } = await sb.from("students").update({ approval_status: "approved", rejection_reason: null }).in("id", ids);
+        if (error) { showToast("تعذر التحديث الجماعي: " + error.message, "error"); return; }
+        await load(true);
+        showToast("تمت الموافقة على المحدد", "success");
+      };
+      bulkPending.onclick = async () => {
+        const ids = [...selectedRows];
+        const { error } = await sb.from("students").update({ approval_status: "pending", rejection_reason: null }).in("id", ids);
+        if (error) { showToast("تعذر التحديث الجماعي: " + error.message, "error"); return; }
+        await load(true);
+        showToast("تم نقل المحدد لقيد الانتظار", "warn");
+      };
+      bulkReject.onclick = async () => {
+        const ids = [...selectedRows];
+        const { error } = await sb.from("students").update({ approval_status: "rejected", rejection_reason: REJECT_MSG }).in("id", ids);
+        if (error) { showToast("تعذر التحديث الجماعي: " + error.message, "error"); return; }
+        await load(true);
+        showToast("تم رفض المحدد", "error");
+      };
+      bulkMoveTop.onclick = () => {
+        pushUndo();
+        const set = new Set([...selectedRows]);
+        rows = [...rows.filter(r => set.has(String(r.id))), ...rows.filter(r => !set.has(String(r.id)))];
+        rowOrder = rows.map(r => r.id);
+        saveRowOrder(); renderAll();
+        showToast("تم نقل المحدد للأعلى", "info");
+      };
+      bulkDelete.onclick = async () => {
+        if (!confirm("حذف الصفوف المحددة نهائيًا؟")) return;
+        const ids = [...selectedRows];
+        const { error } = await sb.from("students").delete().in("id", ids);
+        if (error) { showToast("تعذر الحذف الجماعي: " + error.message, "error"); return; }
+        selectedRows.clear();
+        await load(true);
+        showToast("تم حذف الصفوف المحددة", "warn");
+      };
+
+      // اشتراك Realtime للظهور الفوري لأي طلب أو تعديل أو حذف
+      sb.channel("students-realtime-sheet")
+        .on("postgres_changes", { event: "*", schema: "public", table: "students" }, async (payload) => {
+          if (payload.eventType === "INSERT") {
+            showToast("وصل طلب طالب جديد الآن", "info");
+          } else if (payload.eventType === "UPDATE") {
+            showToast("تم تحديث حالة أو بيانات طالب", "success");
+          } else if (payload.eventType === "DELETE") {
+            showToast("تم حذف طلب من قاعدة البيانات", "warn");
+          }
+          await load(true);
+        })
+        .subscribe();
+
+      await load(true);
     })();
   </script>
 </body>
