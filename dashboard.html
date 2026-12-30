@@ -91,7 +91,7 @@
       padding: 4px 6px; text-align: center; font-size: var(--font-size);
       vertical-align: middle; position: relative; background: #fff;
     }
-    td.data-cell { cursor: cell; }
+    td.data-cell { cursor: cell; user-select: text; }
     td.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     td.wrap-on { white-space: normal; word-break: break-word; line-height: 1.35; }
 
@@ -935,8 +935,7 @@
           if (act === "hide") { cols[idx].hidden = true; saveCols(); }
           if (act === "copy-col") {
             const text = getList().map(r => cleanCellForExcel(menuColKey === "created_at" ? fmtDate(r.created_at) : r[menuColKey])).join("\n");
-            navigator.clipboard?.writeText(text);
-            showToast("تم نسخ العمود", "info");
+            writeClipboardText(text).then(ok => showToast(ok ? "تم نسخ العمود" : "تعذر النسخ للحافظة", ok ? "info" : "error"));
           }
           colMenu.classList.remove("open");
           renderAll();
@@ -991,30 +990,98 @@
         saveRowOrder(); renderAll();
       };
 
-      copyBtn.onclick = () => {
+      function getSelectedRangeTSV() {
         const list = getList();
         const vCols = visibleCols();
-        let tsv = "";
+        if (!list.length || !vCols.length) return "";
+
         if (dragCellStart && dragCellEnd) {
-          const r1 = Math.min(dragCellStart.r, dragCellEnd.r), r2 = Math.max(dragCellStart.r, dragCellEnd.r);
-          const c1 = Math.min(dragCellStart.c, dragCellEnd.c), c2 = Math.max(dragCellStart.c, dragCellEnd.c);
+          const r1 = Math.min(dragCellStart.r, dragCellEnd.r);
+          const r2 = Math.max(dragCellStart.r, dragCellEnd.r);
+          const c1 = Math.min(dragCellStart.c, dragCellEnd.c);
+          const c2 = Math.max(dragCellStart.c, dragCellEnd.c);
           const lines = [];
           for (let r = r1; r <= r2; r++) {
-            const row = list[r]; if (!row) continue;
+            const row = list[r];
+            if (!row) continue;
             const vals = [];
             for (let c = c1; c <= c2; c++) {
-              const col = vCols[c]; if (!col) continue;
+              const col = vCols[c];
+              if (!col) continue;
               vals.push(cleanCellForExcel(col.key === "created_at" ? fmtDate(row.created_at) : row[col.key]));
             }
             lines.push(vals.join("\t"));
           }
-          tsv = lines.join("\n");
-        } else {
-          tsv = list.map(r => vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t")).join("\n");
+          return lines.join("\n");
         }
-        navigator.clipboard?.writeText(tsv);
-        showToast("تم النسخ لصيغة إكسل", "info");
+
+        if (selectedColKey) {
+          const col = vCols.find(c => c.key === selectedColKey);
+          if (!col) return "";
+          return list
+            .map(r => cleanCellForExcel(col.key === "created_at" ? fmtDate(r.created_at) : r[col.key]))
+            .join("\n");
+        }
+
+        if (selectedRows.size) {
+          return list
+            .filter(r => selectedRows.has(String(r.id)))
+            .map(r => vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t"))
+            .join("\n");
+        }
+
+        return "";
+      }
+
+      async function writeClipboardText(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.setAttribute("readonly", "");
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      copyBtn.onclick = async () => {
+        const list = getList();
+        const vCols = visibleCols();
+        const tsv =
+          getSelectedRangeTSV() ||
+          list.map(r => vCols.map(c => cleanCellForExcel(c.key === "created_at" ? fmtDate(r.created_at) : r[c.key])).join("\t")).join("\n");
+        const ok = await writeClipboardText(tsv);
+        showToast(ok ? "تم النسخ لصيغة إكسل" : "تعذر النسخ للحافظة", ok ? "info" : "error");
       };
+
+      document.addEventListener("keydown", async (e) => {
+        const key = (e.key || "").toLowerCase();
+        if (!(e.ctrlKey || e.metaKey) || key !== "c") return;
+
+        const active = document.activeElement;
+        const tag = active?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || active?.isContentEditable) return;
+
+        const tsv = getSelectedRangeTSV();
+        if (!tsv) return;
+
+        e.preventDefault();
+        const ok = await writeClipboardText(tsv);
+        showToast(ok ? "تم النسخ (Ctrl+C)" : "تعذر النسخ للحافظة", ok ? "info" : "error");
+      });
 
       exportBtn.onclick = () => {
         const list = getList();
