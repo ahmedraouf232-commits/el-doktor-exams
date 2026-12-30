@@ -846,14 +846,7 @@
         };
         pushUndo();
         if (modalMode === "add") {
-          const { error } = await sb.rpc("admin_insert_student", {
-            p_whatsapp: payload.whatsapp,
-            p_national_id: payload.national_id,
-            p_email: payload.email,
-            p_raw_password: payload.raw_password,
-            p_approval_status: payload.approval_status,
-            p_rejection_reason: payload.rejection_reason
-          });
+          const { error } = await sb.from("students").insert(payload);
           if (error) { showToast("تعذر الإضافة: " + error.message, "error"); return; }
           showToast("تمت إضافة الطلب", "success");
         } else {
