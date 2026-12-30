@@ -3,110 +3,146 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>بوابة ملزمة الدكتور — الاختبارات</title>
+  <title>بوابة الطالب — ملزمة الدكتور</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
-      color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
-      padding: 20px 16px 60px;
+      margin: 0; padding: 20px 14px 60px; font-family: 'Cairo', sans-serif;
+      background: #eef2f6; color: #0f172a; min-height: 100vh;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      background: rgba(10, 26, 54, 0.85); border: 1px solid rgba(255,209,102,0.35);
-      border-radius: 16px; padding: 12px 18px; margin-bottom: 18px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 18px;
+      margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.05);
     }
-    .brand-title { margin: 0; font-size: 1.3rem; color: #ffd166; font-weight: 900; }
-    .brand-sub { font-size: 0.85rem; color: #cbd5e1; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-gold, .btn-danger {
-      border-radius: 10px; padding: 8px 14px; font-family: inherit;
-      font-size: 0.88rem; font-weight: 800; text-decoration: none; cursor: pointer; border: none;
+    .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 900; color: #0f172a; }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: #64748b; font-weight: 700; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      font-family: inherit; border-radius: 8px; border: 1px solid #94a3b8;
+      background: #fff; color: #0f172a; padding: 7px 14px; font-size: 0.85rem;
+      font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-gold { background: #ffd166; color: #07142b; }
-    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .status-banner {
-      display: none; text-align: center; padding: 12px 16px; border-radius: 14px;
-      margin-bottom: 18px; font-weight: 800; font-size: 0.95rem;
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #b91c1c; }
+
+    .status-card {
+      background: #fff; border-radius: 14px; padding: 24px 20px; text-align: center;
+      border: 1.5px solid #cbd5e1; margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
     }
-    .status-banner.pending { display: block; background: rgba(250,204,21,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.4); }
-    .status-banner.rejected { display: block; background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    .exam-card {
-      position: relative; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 18px; border-radius: 18px; background: rgba(11,24,52,0.9);
-      border: 1.5px solid rgba(255,209,102,0.35); text-decoration: none; color: #fff;
-      transition: transform .2s, border-color .2s;
+    .status-pending { border-color: #eab308; background: #fefce8; }
+    .status-rejected { border-color: #dc2626; background: #fef2f2; }
+    .status-icon { font-size: 2.6rem; margin-bottom: 8px; }
+    .status-title { margin: 0 0 8px; font-size: 1.25rem; font-weight: 900; }
+    .status-desc { margin: 0; font-size: 0.95rem; font-weight: 700; color: #334155; line-height: 1.7; }
+    .pay-box {
+      display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 10px;
+      background: #fee2e2; border: 1.5px dashed #dc2626; color: #991b1b; font-weight: 900; font-size: 1rem;
     }
-    .exam-card:hover { transform: translateY(-4px); border-color: #ffd166; }
-    .exam-card.locked { opacity: 0.78; cursor: not-allowed; }
-    .lock-overlay {
-      display: none; position: absolute; inset: 0; border-radius: 18px;
-      background: rgba(7, 20, 43, 0.72); backdrop-filter: blur(2px);
-      align-items: center; justify-content: center; flex-direction: column; gap: 6px;
-      font-weight: 900; color: #ffd166; font-size: 1rem;
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px; margin-top: 10px;
     }
-    .exam-card.locked .lock-overlay { display: flex; }
-    .exam-media { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: rgba(255,255,255,0.06); }
-    .exam-title { margin: 12px 0 4px; font-size: 1.1rem; color: #ffd166; font-weight: 900; }
-    .exam-desc { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
+    .card {
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 18px 16px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column;
+      justify-content: space-between; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px); border-color: #2563eb;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.14);
+    }
+    .card-num {
+      width: 34px; height: 34px; border-radius: 10px; background: #dbeafe; color: #1e40af;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.95rem; margin-bottom: 10px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; }
+    .card p { margin: 0 0 12px; font-size: 0.82rem; color: #64748b; font-weight: 700; }
+    .card-go {
+      font-size: 0.85rem; font-weight: 800; color: #1d4ed8; display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    .loader { text-align: center; padding: 60px 20px; font-weight: 800; color: #475569; font-size: 1rem; }
+    .footer-note {
+      margin-top: 28px; text-align: center; font-size: 0.78rem; color: #64748b; font-weight: 700;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div>
-        <p class="brand-title">ملزمة الدكتور</p>
-        <span id="userEmailLabel" class="brand-sub">جاري التحقق...</span>
-      </div>
-      <div class="actions">
-        <a id="adminBtn" href="./dashboard.html" class="btn-gold" style="display:none;">لوحة الإدارة</a>
-        <button id="logoutBtn" type="button" class="btn-danger">تسجيل الخروج</button>
-      </div>
-    </header>
+  <div class="wrap">
+    <div id="loader" class="loader">جاري التحقق من الحساب والجلسة...</div>
 
-    <div id="statusBanner" class="status-banner"></div>
+    <div id="mainContent" style="display:none;">
+      <div class="topbar">
+        <div class="brand">
+          <h1>ملزمة الدكتور — بوابة الاختبارات</h1>
+          <p id="userEmail">مرحباً بك</p>
+        </div>
+        <div class="top-actions">
+          <a id="adminDashBtn" class="btn btn-primary" href="./dashboard.html" style="display:none;">لوحة التحكم</a>
+          <button id="logoutBtn" class="btn btn-danger" type="button">تسجيل الخروج</button>
+        </div>
+      </div>
 
-    <main class="grid" id="examsGrid">
-      <a class="exam-card locked" data-href="./WORD.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./word.webp" alt="Word" />
-        <div><h2 class="exam-title">معالج النصوص Word</h2><p class="exam-desc">أسئلة وتطبيقات المستندات والجداول.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./EXCEL.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./excel.webp" alt="Excel" />
-        <div><h2 class="exam-title">الجداول الحسابية Excel</h2><p class="exam-desc">الدوال والصيغ والمخططات.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./POWER.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./powerpoint.webp" alt="PowerPoint" />
-        <div><h2 class="exam-title">العروض التقديمية PowerPoint</h2><p class="exam-desc">تصميم الشرائح والانتقالات.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./IT.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./it.png" alt="IT" />
-        <div><h2 class="exam-title">أساسيات تكنولوجيا المعلومات IT</h2><p class="exam-desc">العتاد والشبكات والأنظمة.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./MOBILE.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./mobile.png" alt="Mobile" />
-        <div><h2 class="exam-title">تطبيقات الهاتف المحمول</h2><p class="exam-desc">إدارة الأجهزة والخدمات السحابية.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./SECURITY.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./security.webp" alt="Security" />
-        <div><h2 class="exam-title">أمن المعلومات</h2><p class="exam-desc">حماية الحسابات ومكافحة التهديدات.</p></div>
-      </a>
-      <a class="exam-card locked" data-href="./WEB.html" href="#">
-        <div class="lock-overlay"><span>🔒</span><span>مغلق</span></div>
-        <img class="exam-media" src="./web.png" alt="Web" />
-        <div><h2 class="exam-title">الإنترنت والويب</h2><p class="exam-desc">المتصفحات والبريد والخدمات الرقمية.</p></div>
-      </a>
-    </main>
+      <!-- رسالة قيد الانتظار -->
+      <div id="pendingBox" class="status-card status-pending" style="display:none;">
+        <div class="status-icon">⏳</div>
+        <h2 class="status-title" style="color:#854d0e;">حسابك قيد المراجعة</h2>
+        <p class="status-desc">تم استلام طلبك بنجاح وهو الآن <strong>قيد الانتظار</strong> لمراجعة الإدارة وتفعيل الاختبارات.</p>
+      </div>
+
+      <!-- رسالة الرفض + رقم المكتبة -->
+      <div id="rejectedBox" class="status-card status-rejected" style="display:none;">
+        <div class="status-icon">✕</div>
+        <h2 class="status-title" style="color:#991b1b;">تم رفض الطلب</h2>
+        <p id="rejectReasonText" class="status-desc">يجب الدفع أولاً لتفعيل الحساب والدخول للاختبارات.</p>
+        <div class="pay-box" dir="ltr">رقم المكتبة للدفع: 01050889596</div>
+      </div>
+
+      <!-- قائمة المواد (تظهر فقط عند الموافقة أو للأدمن) -->
+      <div id="subjectsSection" style="display:none;">
+        <div class="grid">
+          <a class="card" href="./word.html">
+            <div><div class="card-num">1</div><h3>Word</h3><p>اختبار معالجة النصوص</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./excel.html">
+            <div><div class="card-num">2</div><h3>Excel</h3><p>اختبار الجداول الحسابية</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./powerpoint.html">
+            <div><div class="card-num">3</div><h3>PowerPoint</h3><p>اختبار العروض التقديمية</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./mobile.html">
+            <div><div class="card-num">4</div><h3>تطبيقات الموبايل</h3><p>أساسيات وتطبيقات الهاتف</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./it.html">
+            <div><div class="card-num">5</div><h3>أساسيات IT</h3><p>تكنولوجيا المعلومات</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./web.html">
+            <div><div class="card-num">6</div><h3>البحث على الويب</h3><p>الإنترنت والبحث الآمن</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+          <a class="card" href="./cyber.html">
+            <div><div class="card-num">7</div><h3>الأمن السيبراني</h3><p>حماية البيانات والمعلومات</p></div>
+            <span class="card-go">ابدأ الاختبار ←</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-note">يُسمح بفتح الحساب من جهاز واحد فقط في نفس الوقت.</div>
+    </div>
   </div>
 
   <script>
@@ -114,61 +150,105 @@
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
       const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
+      const SESSION_STORAGE_KEY = "aldoktor_device_session_id";
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+      function startSingleDeviceGuard(onKicked) {
+        const sessionId = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!sessionId) {
+          onKicked("تم إنهاء الجلسة. يرجى تسجيل الدخول مرة أخرى.");
+          return () => {};
+        }
+
+        let stopped = false;
+
+        async function check() {
+          if (stopped) return;
+          const { data: { session } } = await sb.auth.getSession();
+          if (!session) return;
+
+          const { data: isValid, error } = await sb.rpc("verify_single_session", {
+            p_session_id: sessionId
+          });
+
+          if (!error && isValid === false) {
+            stopped = true;
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            await sb.auth.signOut();
+            onKicked("تم فتح هذا الحساب من جهاز آخر. يُسمح بجهاز واحد فقط في نفس الوقت.");
+          }
+        }
+
+        check();
+        const timer = setInterval(check, 15000);
+        const onVisibility = () => {
+          if (document.visibilityState === "visible") check();
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+
+        return () => {
+          stopped = true;
+          clearInterval(timer);
+          document.removeEventListener("visibilitychange", onVisibility);
+        };
+      }
+
       const { data: { session } } = await sb.auth.getSession();
-      if (!session || !session.user) {
+      if (!session) {
         window.location.replace("./login.html");
         return;
       }
 
       const email = (session.user.email || "").trim().toLowerCase();
-      document.getElementById("userEmailLabel").textContent = email;
+      const isAdmin = email === ADMIN_EMAIL;
 
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
+      document.getElementById("userEmail").textContent = email;
+      document.getElementById("logoutBtn").onclick = async () => {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
         await sb.auth.signOut();
         window.location.replace("./login.html");
-      });
+      };
 
-      const banner = document.getElementById("statusBanner");
-      const cards = document.querySelectorAll(".exam-card");
-
-      function unlockAll() {
-        cards.forEach((c) => {
-          c.classList.remove("locked");
-          c.href = c.getAttribute("data-href");
+      // استثناء الأدمن من حارس الجهاز الواحد
+      if (!isAdmin) {
+        startSingleDeviceGuard((msg) => {
+          alert(msg);
+          window.location.replace("./login.html");
         });
       }
 
-      if (email === ADMIN_EMAIL) {
-        document.getElementById("adminBtn").style.display = "inline-block";
-        unlockAll();
+      if (isAdmin) {
+        document.getElementById("adminDashBtn").style.display = "inline-flex";
+        document.getElementById("subjectsSection").style.display = "block";
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
         return;
       }
 
-      const { data: student } = await sb
+      // جلب حالة الطالب من جدول students
+      const { data: student, error } = await sb
         .from("students")
-        .select("approval_status")
-        .eq("id", session.user.id)
+        .select("approval_status, rejection_reason")
+        .eq("email", email)
         .maybeSingle();
 
-      const status = student?.approval_status || "pending";
-      if (status === "approved") {
-        unlockAll();
-      } else if (status === "rejected") {
-        banner.textContent = "تم رفض طلب الدخول. يرجى التواصل مع الإدارة.";
-        banner.className = "status-banner rejected";
-        cards.forEach((c) => c.addEventListener("click", (e) => {
-          e.preventDefault();
-          alert("تم رفض طلب دخولك للاختبارات. يرجى التواصل مع الإدارة.");
-        }));
+      document.getElementById("loader").style.display = "none";
+      document.getElementById("mainContent").style.display = "block";
+
+      if (error || !student) {
+        document.getElementById("pendingBox").style.display = "block";
+        return;
+      }
+
+      const st = student.approval_status || "pending";
+      if (st === "approved") {
+        document.getElementById("subjectsSection").style.display = "block";
+      } else if (st === "rejected") {
+        document.getElementById("rejectReasonText").textContent =
+          student.rejection_reason || "يجب الدفع أولاً على رقم المكتبة 01050889596";
+        document.getElementById("rejectedBox").style.display = "block";
       } else {
-        banner.textContent = "الطلب قيد المراجعة من الإدارة — ستُفتح جميع الاختبارات فور الموافقة.";
-        banner.className = "status-banner pending";
-        cards.forEach((c) => c.addEventListener("click", (e) => {
-          e.preventDefault();
-          alert("الطلب قيد المراجعة من الإدارة. يرجى الانتظار لحين تفعيل حسابك.");
-        }));
+        document.getElementById("pendingBox").style.display = "block";
       }
     })();
   </script>
