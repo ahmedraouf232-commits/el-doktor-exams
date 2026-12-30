@@ -11,23 +11,43 @@
     body {
       margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
       color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
-      padding: 14px 12px 32px; overflow-x: hidden;
+      padding: 12px 10px 32px; overflow-x: hidden;
     }
     .container { width: 100%; max-width: 1080px; margin: 0 auto; }
+
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      background: rgba(10, 26, 54, 0.9); border: 1px solid rgba(255,209,102,0.35);
-      border-radius: 16px; padding: 14px 18px; margin-bottom: 14px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      background: rgba(10, 26, 54, 0.92); border: 1px solid rgba(255,209,102,0.35);
+      border-radius: 16px; padding: 14px 12px; margin-bottom: 14px; width: 100%;
     }
-    .brand-title { margin: 0; font-size: clamp(1.35rem, 5vw, 1.85rem); color: #ffd166; font-weight: 900; line-height: 1.2; }
-    .brand-sub { font-size: 0.85rem; color: #cbd5e1; word-break: break-word; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-gold, .btn-danger {
-      border-radius: 10px; padding: 8px 14px; font-family: inherit;
-      font-size: 0.86rem; font-weight: 800; text-decoration: none; cursor: pointer; border: none;
+    .brand-title {
+      margin: 0; width: 100%; text-align: center;
+      font-size: clamp(2rem, 9.5vw, 3.2rem);
+      color: #ffd166; font-weight: 900; line-height: 1.1;
+    }
+    .brand-sub {
+      width: 100%; text-align: center;
+      font-size: 0.9rem; color: #cbd5e1; word-break: break-word;
+    }
+    .actions {
+      display: flex; gap: 8px; justify-content: center; align-items: center;
+      width: 100%; max-width: 420px; margin-top: 2px;
+    }
+    .btn-gold, .btn-danger, .btn-secondary {
+      flex: 1; text-align: center; border-radius: 10px; padding: 9px 12px;
+      font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      text-decoration: none; cursor: pointer; border: none;
     }
     .btn-gold { background: #ffd166; color: #07142b; }
-    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-secondary {
+      background: rgba(255,209,102,0.14); color: #ffd166;
+      border: 1px solid rgba(255,209,102,0.45);
+    }
+    .btn-danger {
+      background: rgba(239,68,68,0.2); color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.4);
+    }
+
     .status-banner {
       display: none; text-align: center; padding: 10px 14px; border-radius: 12px;
       margin-bottom: 14px; font-weight: 800; font-size: 0.88rem;
@@ -35,91 +55,82 @@
     .status-banner.pending { display: block; background: rgba(250,204,21,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.4); }
     .status-banner.rejected { display: block; background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
 
-    /* شبكة ديسكتوب: 4 أعمدة */
+    /* 3 خانات في الصف الواحد + السابعة في المنتصف */
     .grid {
       direction: rtl;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
-    @media (max-width: 960px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    }
-
-    /* الموبايل: 3 خانات في الصف لتقليل الطول وتجميع الـ 7 خانات في شاشة واحدة */
-    @media (max-width: 640px) {
-      body { padding: 10px 8px 20px; }
-      .topbar {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
-      }
-      .topbar > div:first-child {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 6px;
-      }
-      .actions { width: 100%; }
-      .actions .btn-gold, .actions .btn-danger { flex: 1; text-align: center; padding: 7px 10px; font-size: 0.8rem; }
-
-      .grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .exam-card {
-        padding: 10px 8px;
-        border-radius: 14px;
-        align-items: center;
-        text-align: center;
-        justify-content: center;
-        min-height: 112px;
-      }
-      .exam-media { width: 40px; height: 40px; border-radius: 10px; }
-      .exam-title { margin: 6px 0 2px; font-size: 0.78rem; line-height: 1.25; }
-      .exam-desc { display: none; }
-      .lock-overlay { border-radius: 14px; font-size: 0.78rem; gap: 2px; }
-    }
-
-    /* شاشات ضيقة جدًا (أقل من 360px): صفين + كارت أخير بعرض مناسب */
-    @media (max-width: 359px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid > .exam-card:nth-child(7) {
+      grid-column: 2;
     }
 
     .exam-card {
-      position: relative; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 18px; border-radius: 18px; background: rgba(11,24,52,0.9);
-      border: 1.5px solid rgba(255,209,102,0.35); text-decoration: none; color: #fff;
-      transition: transform .2s, border-color .2s;
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 10px 6px; border-radius: 16px;
+      background: rgba(11,24,52,0.92); border: 1.5px solid rgba(255,209,102,0.35);
+      text-decoration: none; color: #fff; transition: transform .2s, border-color .2s;
+      overflow: hidden;
     }
     .exam-card:hover { transform: translateY(-3px); border-color: #ffd166; }
     .exam-card.locked { opacity: 0.78; cursor: not-allowed; }
     .lock-overlay {
-      display: none; position: absolute; inset: 0; border-radius: 18px;
-      background: rgba(7, 20, 43, 0.72); backdrop-filter: blur(2px);
-      align-items: center; justify-content: center; flex-direction: column; gap: 6px;
-      font-weight: 900; color: #ffd166; font-size: 1rem;
+      display: none; position: absolute; inset: 0; border-radius: 16px;
+      background: rgba(7, 20, 43, 0.74); backdrop-filter: blur(2px);
+      align-items: center; justify-content: center; flex-direction: column; gap: 4px;
+      font-weight: 900; color: #ffd166; font-size: 0.85rem; z-index: 2;
     }
     .exam-card.locked .lock-overlay { display: flex; }
-    .exam-media { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: rgba(255,255,255,0.06); }
-    .exam-title { margin: 12px 0 4px; font-size: 1.1rem; color: #ffd166; font-weight: 900; }
-    .exam-desc { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
+    .exam-media {
+      width: clamp(38px, 11vw, 64px); height: clamp(38px, 11vw, 64px);
+      border-radius: 12px; object-fit: cover; background: rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .exam-title {
+      margin: 6px 0 0; width: 100%; text-align: center;
+      font-size: clamp(0.72rem, 2.7vw, 1.02rem);
+      color: #ffd166; font-weight: 900; line-height: 1.2;
+    }
+    .exam-desc { display: none; }
+
+    /* نافذة تعديل البيانات */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(4, 11, 24, 0.78); align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 390px; text-align: center;
+      background: #0b1834; border: 1.5px solid rgba(255,209,102,0.45);
+      border-radius: 18px; padding: 20px 16px;
+    }
+    .modal-title { margin: 0 0 12px; color: #ffd166; font-size: 1.15rem; font-weight: 900; }
+    .modal-field { text-align: right; margin-bottom: 10px; }
+    .modal-field label { display: block; font-size: 0.82rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
+    .modal-field input {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2); background: #07142b; color: #fff;
+      font-family: inherit; font-size: 0.92rem; direction: ltr; text-align: left;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-msg { min-height: 20px; margin-top: 8px; font-size: 0.84rem; font-weight: 800; }
+    .modal-msg.err { color: #fca5a5; }
+    .modal-msg.ok { color: #86efac; }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <div>
-        <p class="brand-title">ملزمة الدكتور</p>
-        <span id="userEmailLabel" class="brand-sub">جاري التحقق...</span>
-      </div>
+      <p class="brand-title">ملزمة الدكتور</p>
+      <span id="userEmailLabel" class="brand-sub">جاري التحقق...</span>
       <div class="actions">
-        <a id="adminBtn" href="./dashboard.html" class="btn-gold" style="display:none;">لوحة الإدارة</a>
         <button id="logoutBtn" type="button" class="btn-danger">تسجيل الخروج</button>
+        <button id="editProfileBtn" type="button" class="btn-secondary">تعديل بيانات</button>
+        <a id="adminBtn" href="./dashboard.html" class="btn-gold" style="display:none;">لوحة الإدارة</a>
       </div>
     </header>
 
@@ -164,6 +175,25 @@
     </main>
   </div>
 
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <h2 id="editModalTitle" class="modal-title">تعديل بيانات الحساب</h2>
+      <div class="modal-field">
+        <label for="editWhatsapp">رقم الموبايل (11 رقم)</label>
+        <input id="editWhatsapp" type="tel" maxlength="11" inputmode="numeric" placeholder="01012345678" />
+      </div>
+      <div class="modal-field">
+        <label for="editNationalId">الرقم القومي (14 رقم)</label>
+        <input id="editNationalId" type="text" maxlength="14" inputmode="numeric" placeholder="29901010101010" />
+      </div>
+      <div class="modal-actions">
+        <button id="saveProfileBtn" type="button" class="btn-gold">حفظ التعديل</button>
+        <button id="closeModalBtn" type="button" class="btn-danger">إلغاء</button>
+      </div>
+      <div id="modalMsg" class="modal-msg"></div>
+    </div>
+  </div>
+
   <script>
     (async function () {
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
@@ -183,6 +213,54 @@
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sb.auth.signOut();
         window.location.replace("./login.html");
+      });
+
+      const editModal = document.getElementById("editModal");
+      const editWaEl = document.getElementById("editWhatsapp");
+      const editNidEl = document.getElementById("editNationalId");
+      const modalMsg = document.getElementById("modalMsg");
+
+      document.getElementById("editProfileBtn").addEventListener("click", async () => {
+        modalMsg.textContent = "";
+        modalMsg.className = "modal-msg";
+        const { data: row } = await sb
+          .from("students")
+          .select("whatsapp, national_id")
+          .eq("id", session.user.id)
+          .maybeSingle();
+        editWaEl.value = row?.whatsapp || "";
+        editNidEl.value = row?.national_id || "";
+        editModal.classList.add("open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        editModal.classList.remove("open");
+      });
+
+      document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+        const wa = (editWaEl.value || "").replace(/\D/g, "").slice(0, 11);
+        const nid = (editNidEl.value || "").replace(/\D/g, "").slice(0, 14);
+        if (!/^01[0-9]{9}$/.test(wa)) {
+          modalMsg.textContent = "رقم الموبايل يجب أن يبدأ بـ 01 ويكون 11 رقمًا.";
+          modalMsg.className = "modal-msg err";
+          return;
+        }
+        if (!/^[0-9]{14}$/.test(nid)) {
+          modalMsg.textContent = "الرقم القومي يجب أن يكون 14 رقمًا.";
+          modalMsg.className = "modal-msg err";
+          return;
+        }
+        const { error } = await sb
+          .from("students")
+          .update({ whatsapp: wa, national_id: nid })
+          .eq("id", session.user.id);
+        if (error) {
+          modalMsg.textContent = "تعذر حفظ التعديل، تحقق من الصلاحيات.";
+          modalMsg.className = "modal-msg err";
+          return;
+        }
+        modalMsg.textContent = "تم حفظ البيانات بنجاح.";
+        modalMsg.className = "modal-msg ok";
       });
 
       const banner = document.getElementById("statusBanner");
