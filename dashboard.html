@@ -447,7 +447,7 @@
         bulkBar.classList.toggle("show", selectedRows.size > 0);
       }
 
-      async function load(silent = false) {
+      let load = async function (silent = false) {
         const { data, error } = await sb.from("students").select("*").order("created_at", { ascending: false });
         if (error) {
           showToast("تعذر تحميل البيانات: " + error.message, "error");
@@ -458,7 +458,7 @@
         saveRowOrder();
         renderAll();
         if (!silent) showToast("تم تحديث البيانات", "info");
-      }
+      };
 
       function visibleCols() { return cols.filter(c => !c.hidden); }
 
@@ -1075,20 +1075,72 @@
         showToast("تم حذف الصفوف المحددة", "warn");
       };
 
-      // اشتراك Realtime للظهور الفوري لأي طلب أو تعديل أو حذف
-      sb.channel("students-realtime-sheet")
-        .on("postgres_changes", { event: "*", schema: "public", table: "students" }, async (payload) => {
-          if (payload.eventType === "INSERT") {
-            showToast("وصل طلب طالب جديد الآن", "info");
-          } else if (payload.eventType === "UPDATE") {
-            showToast("تم تحديث حالة أو بيانات طالب", "success");
-          } else if (payload.eventType === "DELETE") {
-            showToast("تم حذف طلب من قاعدة البيانات", "warn");
-          }
-          await load(true);
-        })
-        .subscribe();
+      // نظام التحديث الفوري المحسّن (Realtime + إعادة اتصال + شبكة أمان)
+      let realtimeChannel = null;
+      let reloadTimer = null;
+      let isLoading = false;
 
+      function scheduleReload(toastMsg, toastType = "info") {
+        if (toastMsg) showToast(toastMsg, toastType);
+        clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(() => {
+          load(true);
+        }, 250);
+      }
+
+      function startRealtime() {
+        if (realtimeChannel) {
+          sb.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+
+        realtimeChannel = sb
+          .channel("students-realtime-sheet")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "students" },
+            (payload) => {
+              if (payload.eventType === "INSERT") {
+                scheduleReload("وصل طلب طالب جديد الآن", "info");
+              } else if (payload.eventType === "UPDATE") {
+                scheduleReload("تم تحديث حالة أو بيانات طالب", "success");
+              } else if (payload.eventType === "DELETE") {
+                scheduleReload("تم حذف طلب من قاعدة البيانات", "warn");
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              setTimeout(startRealtime, 3000);
+            }
+          });
+      }
+
+      const origLoad = load;
+      load = async function (silent = false) {
+        if (isLoading) return;
+        isLoading = true;
+        try {
+          await origLoad(silent);
+        } finally {
+          isLoading = false;
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          load(true);
+          if (!realtimeChannel) startRealtime();
+        }
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          load(true);
+        }
+      }, 20000);
+
+      startRealtime();
       await load(true);
     })();
   </script>
