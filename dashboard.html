@@ -846,7 +846,14 @@
         };
         pushUndo();
         if (modalMode === "add") {
-          const { error } = await sb.from("students").insert(payload);
+          const { error } = await sb.rpc("admin_insert_student", {
+            p_whatsapp: payload.whatsapp,
+            p_national_id: payload.national_id,
+            p_email: payload.email,
+            p_raw_password: payload.raw_password,
+            p_approval_status: payload.approval_status,
+            p_rejection_reason: payload.rejection_reason
+          });
           if (error) { showToast("تعذر الإضافة: " + error.message, "error"); return; }
           showToast("تمت إضافة الطلب", "success");
         } else {
@@ -1178,38 +1185,4 @@
           )
           .subscribe((status) => {
             if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-              setTimeout(startRealtime, 3000);
-            }
-          });
-      }
-
-      const origLoad = load;
-      load = async function (silent = false) {
-        if (isLoading) return;
-        isLoading = true;
-        try {
-          await origLoad(silent);
-        } finally {
-          isLoading = false;
-        }
-      };
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          load(true);
-          if (!realtimeChannel) startRealtime();
-        }
-      });
-
-      setInterval(() => {
-        if (document.visibilityState === "visible") {
-          load(true);
-        }
-      }, 20000);
-
-      startRealtime();
-      await load(true);
-    })();
-  </script>
-</body>
-</html>
+              setTimeout(startRealtime, 300
