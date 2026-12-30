@@ -95,14 +95,12 @@
     td.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     td.wrap-on { white-space: normal; word-break: break-word; line-height: 1.35; }
 
-    /* تثبيت الأعمدة الثلاثة الأولى: # ثم الإجراءات ثم الطلب */
     .st-0 { position: sticky !important; right: 0; width: 62px; min-width: 62px; z-index: 15; }
     .st-1 { position: sticky !important; right: 62px; width: 88px; min-width: 88px; z-index: 15; }
     .st-2 { position: sticky !important; right: 150px; width: 116px; min-width: 116px; z-index: 15; }
     .letter-row .st-0, .letter-row .st-1, .letter-row .st-2 { z-index: 35 !important; background: #cbd5e1; }
     .header-row .st-0, .header-row .st-1, .header-row .st-2 { z-index: 34 !important; background: #0f172a; }
 
-    /* ألوان الصفوف بعد الإجراء بشفافية 50% — بدون خلفية صفراء لقيد الانتظار */
     tr.colored-pending td { background: #ffffff; }
     tr.colored-pending td.st-0, tr.colored-pending td.st-1, tr.colored-pending td.st-2 { background: #f8fafc; }
 
@@ -112,10 +110,8 @@
     tr.colored-rejected td { background: rgba(239, 68, 68, 0.5); }
     tr.colored-rejected td.st-0, tr.colored-rejected td.st-1, tr.colored-rejected td.st-2 { background: rgba(239, 68, 68, 0.5); }
 
-    /* تنسيق شرطي للتكرار في العمود الواحد */
     td.dup-val { background: rgba(239, 68, 68, 0.35) !important; color: #7f1d1d !important; font-weight: 800; }
 
-    /* تحديد الخلايا والصفوف بلون واضح */
     td.cell-sel {
       outline: 2px solid #2563eb !important;
       outline-offset: -2px;
@@ -158,7 +154,6 @@
       font-size: 0.68rem; padding: 1px 4px; cursor: pointer; line-height: 1.2;
     }
 
-    /* أزرار الإجراءات بأيقونات SVG نظيفة */
     .act-grid { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
     .ic {
       width: 24px; height: 22px; padding: 0; border-radius: 5px;
@@ -201,7 +196,6 @@
       border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit;
     }
 
-    /* بوب أب ملون في الجنب فوق يختفي تلقائيًا بعد 5 ثواني */
     .toast-stack {
       position: fixed; top: 16px; left: 16px; z-index: 160;
       display: flex; flex-direction: column; gap: 8px;
@@ -809,9 +803,9 @@
       async function delRow(id) {
         if (!confirm("هل أنت متأكد من حذف هذا الطلب؟")) return;
         pushUndo();
-        const { error } = await sb.from("students").delete().eq("id", id);
+        const { error } = await sb.rpc("admin_delete_students", { target_ids: [String(id)] });
         if (error) {
-          showToast("تعذر الحذف: " + error.message + " (تأكد من سياسة DELETE في RLS)", "error");
+          showToast("تعذر الحذف: " + error.message, "error");
           return;
         }
         rows = rows.filter(r => String(r.id) !== String(id));
@@ -1073,7 +1067,8 @@
       bulkDelete.onclick = async () => {
         if (!confirm("حذف الصفوف المحددة نهائيًا؟")) return;
         const ids = [...selectedRows];
-        const { error } = await sb.from("students").delete().in("id", ids);
+        if (!ids.length) return;
+        const { error } = await sb.rpc("admin_delete_students", { target_ids: ids });
         if (error) { showToast("تعذر الحذف الجماعي: " + error.message, "error"); return; }
         selectedRows.clear();
         await load(true);
