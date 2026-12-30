@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>تسجيل الدخول — بوابة ملزمة الدكتور</title>
+  <title>تسجيل الدخول — ملزمة الدكتور</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -12,16 +12,84 @@
       margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
       color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
       display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: relative; overflow-x: hidden;
     }
+
+    /* خلفية المواد المتحركة للتحول الرقمي */
+    .bg-icons {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-icon {
+      position: absolute; opacity: 0.14; filter: drop-shadow(0 0 8px rgba(255,255,255,0.08));
+      animation: floatIcon var(--dur, 18s) ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg) scale(1); }
+      33% { transform: translateY(-22px) translateX(12px) rotate(7deg) scale(1.05); }
+      66% { transform: translateY(16px) translateX(-14px) rotate(-6deg) scale(0.96); }
+    }
+
+    /* حاوية الكارت + إضاءة النيون الذهبية الدوارة حول المربع (20 ثانية) */
+    .card-shell {
+      position: relative; z-index: 2; width: 100%; max-width: 430px; border-radius: 22px;
+    }
+    .neon-border-svg {
+      position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
+      pointer-events: none; z-index: 4; overflow: visible;
+    }
+    .neon-track {
+      fill: none; stroke: rgba(255, 209, 102, 0.22); stroke-width: 1.5;
+    }
+    .neon-beam {
+      fill: none; stroke: #ffd166; stroke-width: 3.2; stroke-linecap: round;
+      stroke-dasharray: 140 1600;
+      filter: drop-shadow(0 0 7px #ffd166) drop-shadow(0 0 16px rgba(245, 158, 11, 0.9));
+      animation: neonOrbit 20s linear infinite;
+    }
+    @keyframes neonOrbit {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -1740; }
+    }
+
     .card {
-      width: 100%; max-width: 420px; background: rgba(11, 24, 52, 0.94);
-      border: 1.5px solid rgba(255, 209, 102, 0.4); border-radius: 22px;
+      position: relative; z-index: 2; width: 100%;
+      background: rgba(11, 24, 52, 0.95);
+      border: 1px solid rgba(255, 209, 102, 0.28); border-radius: 22px;
       padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
-    h1 { margin: 0 0 6px; text-align: center; color: #ffd166; font-size: 1.5rem; }
-    .sub { text-align: center; color: #cbd5e1; font-size: 0.9rem; margin-bottom: 20px; }
+
+    /* عنوان ملزمة الدكتور الكبير مع وميض كل 3 ثواني */
+    h1 {
+      margin: 0 0 4px; text-align: center; color: #ffd166;
+      font-size: clamp(2.1rem, 6vw, 2.75rem); font-weight: 900; line-height: 1.15;
+      animation: titleBlink 3s ease-in-out infinite;
+    }
+    @keyframes titleBlink {
+      0%, 72%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+      }
+      82% {
+        opacity: 0.22;
+        text-shadow: none;
+      }
+      90% {
+        opacity: 1;
+        text-shadow: 0 0 26px rgba(255, 209, 102, 0.95), 0 0 42px rgba(245, 158, 11, 0.65);
+      }
+    }
+
+    .sub { text-align: center; color: #cbd5e1; font-size: 0.96rem; font-weight: 800; margin-bottom: 10px; }
+    .hero-signup-wrap { text-align: center; margin-bottom: 20px; }
+    .hero-signup-btn {
+      background: none; border: none; color: #ffd166; font-family: inherit;
+      font-size: 1.06rem; font-weight: 900; cursor: pointer; text-decoration: underline;
+      padding: 2px 6px;
+    }
+    .hero-signup-btn:hover { color: #fef08a; }
+
     .field { position: relative; margin-bottom: 13px; }
-    label { display: block; font-size: 0.85rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
+    label { display: block; font-size: 0.86rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
     input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
       width: 100%; padding: 11px 14px; border-radius: 12px; font-family: inherit;
       border: 1.5px solid rgba(255,255,255,0.18); background: #07142b; color: #fff;
@@ -30,7 +98,6 @@
     input:focus { border-color: #ffd166; }
     input.ltr { direction: ltr; text-align: left; }
 
-    /* منع اللون الأبيض مع الإكمال التلقائي في المتصفح */
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
@@ -46,9 +113,11 @@
     .toggle-eye {
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
       z-index: 3; background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.35);
-      border-radius: 8px; color: #ffd166; cursor: pointer; font-size: 1rem;
+      border-radius: 8px; color: #ffd166; cursor: pointer;
       width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
     }
+    .toggle-eye svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
     .signup-fields { display: none; border-top: 1px dashed rgba(255,209,102,0.3); padding-top: 12px; margin-top: 6px; }
     .signup-fields.show { display: block; }
     .remember {
@@ -62,7 +131,7 @@
       font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; margin-bottom: 10px;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .links { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-top: 8px; }
+    .links { display: flex; justify-content: flex-end; align-items: center; font-size: 0.9rem; margin-top: 8px; }
     .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
     .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; line-height: 1.6; }
     .msg.err { color: #fca5a5; }
@@ -75,67 +144,115 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>بوابة ملزمة الدكتور</h1>
-    <div id="formTitle" class="sub">تسجيل الدخول للمنصة</div>
+  <!-- أيقونات مواد التحول الرقمي المتحركة في الخلفية -->
+  <div class="bg-icons" aria-hidden="true">
+    <!-- Word -->
+    <svg class="bg-icon" style="top:8%;right:6%;width:64px;--dur:17s;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#2563eb"/>
+      <path d="M12 16l4 16 4-11 4 11 4-16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <!-- Excel -->
+    <svg class="bg-icon" style="top:16%;left:8%;width:62px;--dur:21s;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#16a34a"/>
+      <path d="M15 16l12 16M27 16L15 32" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <!-- PowerPoint -->
+    <svg class="bg-icon" style="bottom:14%;right:10%;width:60px;--dur:19s;" viewBox="0 0 48 48">
+      <rect x="4" y="6" width="40" height="36" rx="6" fill="#ea580c"/>
+      <path d="M17 32V16h9a5 5 0 0 1 0 10h-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+    </svg>
+    <!-- Mobile Apps -->
+    <svg class="bg-icon" style="bottom:20%;left:7%;width:56px;--dur:16s;" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="40" rx="5" fill="#0ea5e9"/>
+      <circle cx="24" cy="38" r="2.2" fill="#fff"/>
+    </svg>
+    <!-- IT Basics -->
+    <svg class="bg-icon" style="top:52%;right:4%;width:58px;--dur:23s;" viewBox="0 0 48 48">
+      <rect x="8" y="8" width="32" height="32" rx="6" fill="#6366f1"/>
+      <rect x="17" y="17" width="14" height="14" rx="2" fill="#fff"/>
+    </svg>
+    <!-- Web Search -->
+    <svg class="bg-icon" style="top:58%;left:5%;width:58px;--dur:20s;" viewBox="0 0 48 48">
+      <circle cx="22" cy="22" r="12" stroke="#38bdf8" stroke-width="4" fill="none"/>
+      <path d="M31 31l10 10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <!-- Cybersecurity -->
+    <svg class="bg-icon" style="bottom:5%;left:45%;width:56px;--dur:22s;" viewBox="0 0 48 48">
+      <path d="M24 5l15 6v11c0 10-6.5 17.5-15 21-8.5-3.5-15-11-15-21V11l15-6z" fill="#f59e0b"/>
+      <circle cx="24" cy="22" r="4" fill="#07142b"/>
+    </svg>
+  </div>
 
-    <div class="field">
-      <label for="email">البريد الإلكتروني (Gmail)</label>
-      <input id="email" type="email" class="ltr" placeholder="example@gmail.com" autocomplete="username" />
-    </div>
+  <div class="card-shell">
+    <svg class="neon-border-svg" viewBox="0 0 434 620" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="neon-track" x="2" y="2" width="430" height="616" rx="22" ry="22" />
+      <rect class="neon-beam" x="2" y="2" width="430" height="616" rx="22" ry="22" pathLength="1740" />
+    </svg>
 
-    <div class="field">
-      <label for="password">كلمة المرور</label>
-      <div class="pass-wrap">
-        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
-        <button id="toggleEye" type="button" class="toggle-eye" aria-label="إظهار كلمة المرور">👁️</button>
+    <div class="card">
+      <h1>ملزمة الدكتور</h1>
+      <div id="formTitle" class="sub">للتحول الرقمي بالسادات</div>
+      <div class="hero-signup-wrap">
+        <button id="switchModeBtn" class="hero-signup-btn" type="button">إنشاء حساب جديد</button>
       </div>
-    </div>
 
-    <div id="signupFields" class="signup-fields">
       <div class="field">
-        <label for="whatsapp">رقم الموبايل (11 رقم يبدأ بـ 01)</label>
-        <input
-          id="whatsapp"
-          type="tel"
-          class="ltr"
-          maxlength="11"
-          minlength="11"
-          pattern="01[0-9]{9}"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="01012345678"
-        />
+        <label for="email">البريد الإلكتروني أو الإيميل</label>
+        <input id="email" type="email" class="ltr" placeholder="example@gmail.com" autocomplete="username" />
       </div>
+
       <div class="field">
-        <label for="nationalId">الرقم القومي (14 رقم)</label>
-        <input
-          id="nationalId"
-          name="nid_field"
-          type="text"
-          class="ltr"
-          maxlength="14"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="29901010101010"
-        />
+        <label for="password">كلمة المرور</label>
+        <div class="pass-wrap">
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+          <button id="toggleEye" type="button" class="toggle-eye" aria-label="إظهار كلمة المرور" aria-pressed="false"></button>
+        </div>
       </div>
+
+      <div id="signupFields" class="signup-fields">
+        <div class="field">
+          <label for="whatsapp">رقم الموبايل (11 رقم يبدأ بـ 01)</label>
+          <input
+            id="whatsapp"
+            type="tel"
+            class="ltr"
+            maxlength="11"
+            minlength="11"
+            pattern="01[0-9]{9}"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="01012345678"
+          />
+        </div>
+        <div class="field">
+          <label for="nationalId">الرقم القومي (14 رقم)</label>
+          <input
+            id="nationalId"
+            name="nid_field"
+            type="text"
+            class="ltr"
+            maxlength="14"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="29901010101010"
+          />
+        </div>
+      </div>
+
+      <label class="remember">
+        <input id="rememberMe" type="checkbox" checked />
+        <span>تذكر حسابي</span>
+      </label>
+
+      <button id="submitBtn" class="btn-primary" type="button">تسجيل الدخول</button>
+
+      <div class="links">
+        <button id="forgotBtn" class="link-btn" type="button">نسيت كلمة المرور؟</button>
+      </div>
+
+      <div id="msgBox" class="msg"></div>
+      <div id="waBox" style="text-align:center;"></div>
     </div>
-
-    <label class="remember">
-      <input id="rememberMe" type="checkbox" checked />
-      <span>تذكر حسابي</span>
-    </label>
-
-    <button id="submitBtn" class="btn-primary" type="button">تسجيل الدخول</button>
-
-    <div class="links">
-      <button id="switchModeBtn" class="link-btn" type="button">إنشاء حساب جديد</button>
-      <button id="forgotBtn" class="link-btn" type="button">نسيت كلمة المرور؟</button>
-    </div>
-
-    <div id="msgBox" class="msg"></div>
-    <div id="waBox" style="text-align:center;"></div>
   </div>
 
   <script>
@@ -159,6 +276,42 @@
       const formTitle = document.getElementById("formTitle");
       const msgBox = document.getElementById("msgBox");
       const waBox = document.getElementById("waBox");
+      const shellEl = document.querySelector(".card-shell");
+      const cardEl = document.querySelector(".card");
+      const neonSvg = document.querySelector(".neon-border-svg");
+      const neonRects = neonSvg.querySelectorAll("rect");
+
+      const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.4 6.4C4 8.1 2.4 10.4 1.5 12c1.8 3.2 5.4 7 10.5 7 2.2 0 4.1-.7 5.8-1.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.1 0 8.7 3.8 10.5 7-.6 1.1-1.5 2.4-2.6 3.5"/></svg>`;
+
+      function syncNeonPath() {
+        const w = cardEl.offsetWidth;
+        const h = cardEl.offsetHeight;
+        if (!w || !h) return;
+        const pad = 2;
+        const rw = w + pad * 2;
+        const rh = h + pad * 2;
+        const perimeter = 2 * (rw + rh);
+        neonSvg.setAttribute("viewBox", `0 0 ${rw} ${rh}`);
+        neonSvg.style.inset = `-${pad}px`;
+        neonSvg.style.width = `${rw}px`;
+        neonSvg.style.height = `${rh}px`;
+        neonRects.forEach((rect) => {
+          rect.setAttribute("x", pad / 2);
+          rect.setAttribute("y", pad / 2);
+          rect.setAttribute("width", w + pad);
+          rect.setAttribute("height", h + pad);
+          rect.setAttribute("rx", 22);
+          rect.setAttribute("ry", 22);
+          if (rect.classList.contains("neon-beam")) {
+            const seg = Math.max(120, Math.round(perimeter * 0.14));
+            rect.style.strokeDasharray = `${seg} ${perimeter}`;
+            rect.style.setProperty("--perimeter", `-${perimeter}`);
+          }
+        });
+      }
+      new ResizeObserver(syncNeonPath).observe(cardEl);
+      window.addEventListener("resize", syncNeonPath);
 
       let isSignup = false;
 
@@ -264,9 +417,11 @@
 
       function setPasswordVisible(visible) {
         passEl.setAttribute("type", visible ? "text" : "password");
-        toggleEye.textContent = visible ? "🙈" : "👁️";
+        toggleEye.innerHTML = visible ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
         toggleEye.setAttribute("aria-pressed", String(visible));
+        toggleEye.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
       }
+      setPasswordVisible(false);
 
       toggleEye.addEventListener("click", (e) => {
         e.preventDefault();
@@ -292,9 +447,10 @@
         signupFields.classList.toggle("show", isSignup);
         submitBtn.textContent = isSignup ? "إنشاء الحساب والدخول" : "تسجيل الدخول";
         switchModeBtn.textContent = isSignup ? "لدي حساب بالفعل (دخول)" : "إنشاء حساب جديد";
-        formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "تسجيل الدخول للمنصة";
+        formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "للتحول الرقمي بالسادات";
         showMsg("", false);
         waBox.innerHTML = "";
+        syncNeonPath();
       });
 
       forgotBtn.addEventListener("click", async () => {
@@ -448,6 +604,8 @@
 
         window.location.replace("./index.html");
       });
+
+      syncNeonPath();
     })();
   </script>
 </body>
