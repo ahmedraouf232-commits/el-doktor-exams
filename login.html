@@ -3,98 +3,169 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>تسجيل الدخول — ملزمة الدكتور</title>
+  <title>تسجيل الدخول — بوابة ملزمة الدكتور</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; font-family: 'Cairo', sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      display: flex; align-items: center; justify-content: center; padding: 16px; color: #0f172a;
+      margin: 0; min-height: 100dvh; font-family: 'Cairo', sans-serif;
+      color: #fff; background: linear-gradient(160deg, #07142b 0%, #102d5c 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .card {
-      background: #fff; width: 100%; max-width: 420px; border-radius: 18px;
-      padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      width: 100%; max-width: 420px; background: rgba(11, 24, 52, 0.94);
+      border: 1.5px solid rgba(255, 209, 102, 0.4); border-radius: 22px;
+      padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
-    h1 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 900; text-align: center; }
-    .sub { margin: 0 0 20px; font-size: 0.85rem; color: #64748b; text-align: center; font-weight: 700; }
-    .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #f1f5f9; padding: 5px; border-radius: 10px; margin-bottom: 18px;
+    h1 { margin: 0 0 6px; text-align: center; color: #ffd166; font-size: 1.5rem; }
+    .sub { text-align: center; color: #cbd5e1; font-size: 0.9rem; margin-bottom: 20px; }
+    .field { position: relative; margin-bottom: 13px; }
+    label { display: block; font-size: 0.85rem; color: #fff0b8; margin-bottom: 4px; font-weight: 700; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
+      width: 100%; padding: 11px 14px; border-radius: 12px; font-family: inherit;
+      border: 1.5px solid rgba(255,255,255,0.18); background: #07142b; color: #fff;
+      font-size: 0.95rem; outline: none; transition: border-color .2s;
     }
-    .tab {
-      font-family: inherit; border: none; background: transparent; padding: 8px;
-      border-radius: 8px; font-weight: 800; font-size: 0.88rem; color: #475569; cursor: pointer;
+    input:focus { border-color: #ffd166; }
+    input.ltr { direction: ltr; text-align: left; }
+
+    /* منع اللون الأبيض مع الإكمال التلقائي في المتصفح */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #07142b inset !important;
+      -webkit-text-fill-color: #ffffff !important;
+      caret-color: #ffd166 !important;
+      transition: background-color 9999s ease-in-out 0s;
     }
-    .tab.active { background: #fff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
-    label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; color: #334155; }
-    input {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-family: inherit; font-size: 0.92rem; margin-bottom: 12px; outline: none;
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-left: 46px; direction: ltr; text-align: left; }
+    .toggle-eye {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      z-index: 3; background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.35);
+      border-radius: 8px; color: #ffd166; cursor: pointer; font-size: 1rem;
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
     }
-    input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px;
-      background: #1d4ed8; color: #fff; font-family: inherit; font-size: 0.98rem;
-      font-weight: 900; cursor: pointer; margin-top: 4px;
+    .signup-fields { display: none; border-top: 1px dashed rgba(255,209,102,0.3); padding-top: 12px; margin-top: 6px; }
+    .signup-fields.show { display: block; }
+    .remember {
+      display: flex; align-items: center; gap: 8px; margin: 10px 0 16px;
+      font-size: 0.88rem; color: #e2e8f0; cursor: pointer;
     }
-    .btn:hover { background: #1e40af; }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .msg {
-      display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-      font-size: 0.84rem; font-weight: 700; text-align: center;
+    .remember input { width: 17px; height: 17px; accent-color: #ffd166; cursor: pointer; }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #eab308, #f59e0b); color: #07142b;
+      font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; margin-bottom: 10px;
     }
-    .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .note {
-      margin-top: 14px; font-size: 0.78rem; color: #64748b; text-align: center; font-weight: 700;
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .links { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-top: 8px; }
+    .link-btn { background: none; border: none; color: #ffd166; font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+    .msg { min-height: 22px; margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700; line-height: 1.6; }
+    .msg.err { color: #fca5a5; }
+    .msg.ok { color: #86efac; }
+    .restore-btn {
+      display: inline-block; margin-top: 10px; padding: 11px 22px; border-radius: 12px;
+      background: #16a34a; color: #fff; text-decoration: none; font-weight: 900; font-size: 0.95rem;
+      border: none; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>ملزمة الدكتور</h1>
-    <p class="sub">بوابة تسجيل الدخول والتسجيل الجديد</p>
+    <h1>بوابة ملزمة الدكتور</h1>
+    <div id="formTitle" class="sub">تسجيل الدخول للمنصة</div>
 
-    <div class="tabs">
-      <button id="tabLogin" class="tab active" type="button">تسجيل الدخول</button>
-      <button id="tabSignup" class="tab" type="button">حساب جديد</button>
+    <div class="field">
+      <label for="email">البريد الإلكتروني (Gmail)</label>
+      <input id="email" type="email" class="ltr" placeholder="example@gmail.com" autocomplete="username" />
     </div>
 
-    <!-- نموذج الدخول -->
-    <form id="loginForm">
-      <label for="lEmail">البريد الإلكتروني (Gmail)</label>
-      <input id="lEmail" type="email" required placeholder="example@gmail.com" dir="ltr" />
-      <label for="lPass">كلمة المرور</label>
-      <input id="lPass" type="password" required placeholder="••••••••" dir="ltr" />
-      <button id="loginBtn" class="btn" type="submit">دخول</button>
-    </form>
+    <div class="field">
+      <label for="password">كلمة المرور</label>
+      <div class="pass-wrap">
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <button id="toggleEye" type="button" class="toggle-eye" aria-label="إظهار كلمة المرور">👁️</button>
+      </div>
+    </div>
 
-    <!-- نموذج تسجيل حساب جديد -->
-    <form id="signupForm" style="display:none;">
-      <label for="sWa">رقم الموبايل (واتساب — 11 رقم)</label>
-      <input id="sWa" type="text" maxlength="11" required placeholder="01xxxxxxxxx" dir="ltr" />
-      <label for="sNid">الرقم القومي (14 رقم)</label>
-      <input id="sNid" type="text" maxlength="14" required placeholder="14 رقم" dir="ltr" />
-      <label for="sEmail">البريد الإلكتروني (Gmail)</label>
-      <input id="sEmail" type="email" required placeholder="example@gmail.com" dir="ltr" />
-      <label for="sPass">كلمة المرور</label>
-      <input id="sPass" type="password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" dir="ltr" />
-      <button id="signupBtn" class="btn" type="submit">إنشاء حساب</button>
-    </form>
+    <div id="signupFields" class="signup-fields">
+      <div class="field">
+        <label for="whatsapp">رقم الموبايل (11 رقم يبدأ بـ 01)</label>
+        <input
+          id="whatsapp"
+          type="tel"
+          class="ltr"
+          maxlength="11"
+          minlength="11"
+          pattern="01[0-9]{9}"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="01012345678"
+        />
+      </div>
+      <div class="field">
+        <label for="nationalId">الرقم القومي (14 رقم)</label>
+        <input
+          id="nationalId"
+          name="nid_field"
+          type="text"
+          class="ltr"
+          maxlength="14"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="29901010101010"
+        />
+      </div>
+    </div>
 
-    <div id="msg" class="msg"></div>
-    <p class="note">تنبيه: يُسمح بفتح الحساب على جهاز واحد فقط في نفس الوقت.</p>
+    <label class="remember">
+      <input id="rememberMe" type="checkbox" checked />
+      <span>تذكر حسابي</span>
+    </label>
+
+    <button id="submitBtn" class="btn-primary" type="button">تسجيل الدخول</button>
+
+    <div class="links">
+      <button id="switchModeBtn" class="link-btn" type="button">إنشاء حساب جديد</button>
+      <button id="forgotBtn" class="link-btn" type="button">نسيت كلمة المرور؟</button>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
+    <div id="waBox" style="text-align:center;"></div>
   </div>
 
   <script>
-    (async function () {
+    (function () {
       const SUPABASE_URL = "https://tecmlidikkldfuoaselt.supabase.co";
       const SUPABASE_KEY = "sb_publishable_fEJYKmrDNamg59sDhQJm7g_gN2-8bxy";
       const ADMIN_EMAIL = "admin0100500500@gmail.com";
       const SESSION_STORAGE_KEY = "aldoktor_device_session_id";
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const emailEl = document.getElementById("email");
+      const passEl = document.getElementById("password");
+      const waEl = document.getElementById("whatsapp");
+      const nidEl = document.getElementById("nationalId");
+      const rememberEl = document.getElementById("rememberMe");
+      const signupFields = document.getElementById("signupFields");
+      const submitBtn = document.getElementById("submitBtn");
+      const switchModeBtn = document.getElementById("switchModeBtn");
+      const forgotBtn = document.getElementById("forgotBtn");
+      const toggleEye = document.getElementById("toggleEye");
+      const formTitle = document.getElementById("formTitle");
+      const msgBox = document.getElementById("msgBox");
+      const waBox = document.getElementById("waBox");
+
+      let isSignup = false;
+
+      const savedEmail = localStorage.getItem("dr_saved_email");
+      const savedPass = localStorage.getItem("dr_saved_pass");
+      if (savedEmail) emailEl.value = savedEmail;
+      if (savedPass) passEl.value = savedPass;
 
       function getOrCreateDeviceSessionId() {
         const sid = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -118,112 +189,264 @@
         if (error) console.error("Session bind error:", error.message);
       }
 
-      const msgEl = document.getElementById("msg");
-      function showMsg(txt, type) {
-        msgEl.textContent = txt;
-        msgEl.className = "msg " + type;
+      function normalizeDigits(val) {
+        return (val || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
       }
 
-      const tabLogin = document.getElementById("tabLogin");
-      const tabSignup = document.getElementById("tabSignup");
-      const loginForm = document.getElementById("loginForm");
-      const signupForm = document.getElementById("signupForm");
+      function translateError(rawMsg, contextText) {
+        const msg = String(rawMsg || "").toLowerCase();
+        const ctx = String(contextText || "").toLowerCase();
 
-      tabLogin.onclick = () => {
-        tabLogin.classList.add("active"); tabSignup.classList.remove("active");
-        loginForm.style.display = "block"; signupForm.style.display = "none";
-        msgEl.className = "msg";
-      };
-      tabSignup.onclick = () => {
-        tabSignup.classList.add("active"); tabLogin.classList.remove("active");
-        signupForm.style.display = "block"; loginForm.style.display = "none";
-        msgEl.className = "msg";
-      };
-
-      // إذا كان المستخدم مسجلاً دخوله بالفعل
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        const e = (session.user.email || "").trim().toLowerCase();
-        window.location.replace(e === ADMIN_EMAIL ? "./dashboard.html" : "./index.html");
-        return;
-      }
-
-      // تسجيل الدخول + ربط الجهاز الواحد
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("lEmail").value.trim().toLowerCase();
-        const password = document.getElementById("lPass").value;
-        const btn = document.getElementById("loginBtn");
-        btn.disabled = true;
-        msgEl.className = "msg";
-
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          btn.disabled = false;
-          showMsg("بيانات الدخول غير صحيحة: " + error.message, "err");
-          return;
+        if (msg.includes("invalid login credentials")) {
+          return "البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.";
         }
+        if (msg.includes("user already registered") || msg.includes("already registered") || msg.includes("email already")) {
+          return "هذا الجيميل مستخدم بالفعل، سجل دخول أو استخدم نسيت كلمة المرور.";
+        }
+        if (msg.includes("password should be at least")) {
+          return "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+        }
+        if (msg.includes("unable to validate email address") || msg.includes("invalid email")) {
+          return "صيغة البريد الإلكتروني غير صحيحة، تأكد من كتابة الجيميل بشكل صحيح.";
+        }
+        if (msg.includes("rate limit") || msg.includes("too many requests")) {
+          return "تمت محاولات كثيرة في وقت قصير، انتظر قليلًا ثم حاول مرة أخرى.";
+        }
+        if (msg.includes("duplicate key") || msg.includes("unique constraint")) {
+          if (msg.includes("national_id") || ctx.includes("national_id")) {
+            return "الرقم القومي مستخدم بالفعل بحساب آخر.";
+          }
+          if (msg.includes("whatsapp") || msg.includes("phone") || ctx.includes("whatsapp")) {
+            return "رقم الموبايل مستخدم بالفعل بحساب آخر.";
+          }
+          if (msg.includes("email") || ctx.includes("email")) {
+            return "هذا الجيميل مستخدم بالفعل بحساب آخر.";
+          }
+          return "هذه البيانات مستخدمة بالفعل في النظام.";
+        }
+        if (msg.includes("row-level security") || msg.includes("permission denied")) {
+          return "تعذر حفظ البيانات بسبب صلاحيات قاعدة البيانات، تواصل مع الإدارة.";
+        }
+        if (msg.includes("failed to fetch") || msg.includes("network")) {
+          return "تعذر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى.";
+        }
+        return "حدث خطأ غير متوقع، حاول مرة أخرى أو تواصل مع الإدارة.";
+      }
 
-        if (email !== ADMIN_EMAIL) {
-          await bindSingleDeviceSession();
-          window.location.replace("./index.html");
-        } else {
-          window.location.replace("./dashboard.html");
+      waEl.addEventListener("beforeinput", (e) => {
+        if (e.inputType && e.inputType.startsWith("insert")) {
+          const digitsOnly = normalizeDigits(waEl.value).replace(/\D/g, "");
+          const selectionLen = (waEl.selectionEnd || 0) - (waEl.selectionStart || 0);
+          const insertedDigits = normalizeDigits(e.data || "").replace(/\D/g, "");
+          if (digitsOnly.length - selectionLen + insertedDigits.length > 11) {
+            e.preventDefault();
+          }
         }
       });
 
-      // إنشاء حساب جديد + حفظ البيانات في students + ربط الجهاز
-      signupForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const wa = document.getElementById("sWa").value.replace(/\D/g, "").slice(0, 11);
-        const nid = document.getElementById("sNid").value.replace(/\D/g, "").slice(0, 14);
-        const email = document.getElementById("sEmail").value.trim().toLowerCase();
-        const password = document.getElementById("sPass").value;
-        const btn = document.getElementById("signupBtn");
+      waEl.addEventListener("input", () => {
+        const cleaned = normalizeDigits(waEl.value).replace(/\D/g, "").slice(0, 11);
+        if (waEl.value !== cleaned) waEl.value = cleaned;
+        waEl.setCustomValidity("");
+      });
 
-        if (!/^01[0-9]{9}$/.test(wa)) {
-          showMsg("رقم الموبايل يجب أن يكون 11 رقمًا ويبدأ بـ 01.", "err");
+      nidEl.addEventListener("input", () => {
+        const cleaned = normalizeDigits(nidEl.value).replace(/\D/g, "").slice(0, 14);
+        if (nidEl.value !== cleaned) nidEl.value = cleaned;
+      });
+
+      function validateEgyptianMobile(value) {
+        const clean = (value || "").trim();
+        if (clean.length < 11) return "خطأ في رقم الموبايل؛ يجب أن يكون 11 رقمًا بالضبط.";
+        if (!/^01[0-9]{9}$/.test(clean)) return "خطأ في رقم الموبايل؛ يجب أن يبدأ بـ 01 ويتكون من 11 رقمًا.";
+        return "";
+      }
+
+      function setPasswordVisible(visible) {
+        passEl.setAttribute("type", visible ? "text" : "password");
+        toggleEye.textContent = visible ? "🙈" : "👁️";
+        toggleEye.setAttribute("aria-pressed", String(visible));
+      }
+
+      toggleEye.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setPasswordVisible(passEl.type === "password");
+        passEl.focus();
+      });
+
+      function showMsg(text, isErr) {
+        msgBox.textContent = text;
+        msgBox.className = "msg " + (isErr ? "err" : "ok");
+      }
+
+      function toWhatsAppInternational(mobile) {
+        const digits = (mobile || "").replace(/\D/g, "");
+        if (digits.startsWith("20")) return digits;
+        if (digits.startsWith("0")) return "2" + digits;
+        return "20" + digits;
+      }
+
+      switchModeBtn.addEventListener("click", () => {
+        isSignup = !isSignup;
+        signupFields.classList.toggle("show", isSignup);
+        submitBtn.textContent = isSignup ? "إنشاء الحساب والدخول" : "تسجيل الدخول";
+        switchModeBtn.textContent = isSignup ? "لدي حساب بالفعل (دخول)" : "إنشاء حساب جديد";
+        formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "تسجيل الدخول للمنصة";
+        showMsg("", false);
+        waBox.innerHTML = "";
+      });
+
+      forgotBtn.addEventListener("click", async () => {
+        waBox.innerHTML = "";
+        const email = emailEl.value.trim().toLowerCase();
+        if (!email) {
+          showMsg("اكتب بريدك الإلكتروني أولاً للتحقق منه.", true);
+          return;
+        }
+
+        showMsg("جاري مراجعة بيانات الحساب...", false);
+
+        let student = null;
+        const rpcRes = await sb.rpc("lookup_student_recovery", { target_email: email });
+        if (!rpcRes.error && rpcRes.data) {
+          student = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+        }
+
+        if (!student) {
+          const tblRes = await sb
+            .from("students")
+            .select("email, whatsapp, raw_password")
+            .ilike("email", email)
+            .maybeSingle();
+          if (!tblRes.error && tblRes.data) {
+            student = tblRes.data;
+          } else if (rpcRes.error && tblRes.error) {
+            showMsg("تعذر التحقق من قاعدة البيانات الآن، حاول مرة أخرى.", true);
+            return;
+          }
+        }
+
+        if (!student) {
+          showMsg("البيانات غير مسجلة بالنظام، تأكد من البيانات المدخلة أو أنشئ حساب.", true);
+          return;
+        }
+
+        if (!student.whatsapp) {
+          showMsg("الحساب موجود لكن لا يوجد رقم موبايل مسجل له.", true);
+          return;
+        }
+
+        const phone = toWhatsAppInternational(student.whatsapp);
+        const passText = student.raw_password || "غير متوفر";
+        const message = `العميل ( ${student.email} ) الباسوورد الخاص بك هو ( ${passText} )`;
+        const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        showMsg(`تم التحقق — رقم الموبايل: ${student.whatsapp}`, false);
+        waBox.innerHTML = `<a class="restore-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">استعادة</a>`;
+      });
+
+      submitBtn.addEventListener("click", async () => {
+        waBox.innerHTML = "";
+        const email = emailEl.value.trim().toLowerCase();
+        const password = passEl.value;
+
+        if (!email || !password) { showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true); return; }
+        if (password.length < 6) { showMsg("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", true); return; }
+
+        if (rememberEl.checked) {
+          localStorage.setItem("dr_saved_email", email);
+          localStorage.setItem("dr_saved_pass", password);
+        } else {
+          localStorage.removeItem("dr_saved_email");
+          localStorage.removeItem("dr_saved_pass");
+        }
+
+        submitBtn.disabled = true;
+
+        if (!isSignup) {
+          showMsg("جاري تسجيل الدخول...", false);
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          submitBtn.disabled = false;
+          if (error) {
+            showMsg(translateError(error.message, "login"), true);
+            return;
+          }
+          const userEmail = (data.user.email || email).trim().toLowerCase();
+          if (userEmail !== ADMIN_EMAIL) {
+            await bindSingleDeviceSession();
+          }
+          window.location.replace(userEmail === ADMIN_EMAIL ? "./dashboard.html" : "./index.html");
+          return;
+        }
+
+        const wa = waEl.value.trim();
+        const nid = nidEl.value.trim();
+        const waError = validateEgyptianMobile(wa);
+        if (waError) {
+          submitBtn.disabled = false;
+          waEl.focus();
+          showMsg(waError, true);
           return;
         }
         if (!/^[0-9]{14}$/.test(nid)) {
-          showMsg("الرقم القومي يجب أن يكون 14 رقمًا.", "err");
+          submitBtn.disabled = false;
+          nidEl.focus();
+          showMsg("الرقم القومي يجب أن يكون 14 رقمًا بالضبط.", true);
           return;
         }
 
-        btn.disabled = true;
-        msgEl.className = "msg";
+        showMsg("جاري التحقق من البيانات...", false);
+        const { data: existingRows, error: dupErr } = await sb
+          .from("students")
+          .select("email, whatsapp, national_id")
+          .or(`email.eq.${email},whatsapp.eq.${wa},national_id.eq.${nid}`)
+          .limit(1);
 
-        const { data, error } = await sb.auth.signUp({ email, password });
-        if (error) {
-          btn.disabled = false;
-          showMsg("تعذر إنشاء الحساب: " + error.message, "err");
+        if (!dupErr && Array.isArray(existingRows) && existingRows.length > 0) {
+          const hit = existingRows[0];
+          submitBtn.disabled = false;
+          if ((hit.email || "").toLowerCase() === email) {
+            showMsg("هذا الجيميل مستخدم بالفعل، سجل دخول أو استخدم نسيت كلمة المرور.", true);
+          } else if (hit.national_id === nid) {
+            showMsg("الرقم القومي مستخدم بالفعل بحساب آخر.", true);
+          } else if (hit.whatsapp === wa) {
+            showMsg("رقم الموبايل مستخدم بالفعل بحساب آخر.", true);
+          } else {
+            showMsg("هذه البيانات مستخدمة بالفعل في النظام.", true);
+          }
           return;
         }
 
-        const userId = data.user ? data.user.id : crypto.randomUUID();
-        const { error: dbErr } = await sb.from("students").insert({
-          id: userId,
-          whatsapp: wa,
-          national_id: nid,
-          email,
-          raw_password: password,
-          approval_status: "pending"
-        });
-
-        if (dbErr) {
-          btn.disabled = false;
-          showMsg("تم إنشاء الحساب لكن تعذر حفظ البيانات: " + dbErr.message, "err");
+        showMsg("جاري إنشاء الحساب...", false);
+        const { data: signData, error: signErr } = await sb.auth.signUp({ email, password });
+        if (signErr) {
+          submitBtn.disabled = false;
+          showMsg(translateError(signErr.message, "email"), true);
           return;
         }
 
-        if (data.session) {
+        if (signData.user) {
+          const { error: insErr } = await sb.from("students").insert({
+            id: signData.user.id,
+            email,
+            whatsapp: wa,
+            national_id: nid,
+            raw_password: password,
+            approval_status: "pending"
+          });
+          if (insErr) {
+            submitBtn.disabled = false;
+            showMsg(translateError(insErr.message, `${insErr.details || ""} ${insErr.hint || ""}`), true);
+            return;
+          }
+        }
+
+        if (signData.session && email !== ADMIN_EMAIL) {
           await bindSingleDeviceSession();
-          window.location.replace("./index.html");
-        } else {
-          showMsg("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.", "ok");
-          tabLogin.click();
-          btn.disabled = false;
         }
+
+        window.location.replace("./index.html");
       });
     })();
   </script>
