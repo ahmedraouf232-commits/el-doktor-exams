@@ -21,11 +21,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px 16px;
+      padding: 20px 16px;
       position: relative;
     }
 
-    /* خلفية المواد المتحركة للتحول الرقمي - أكبر وأكثر حركة */
+    /* خلفية المواد المتحركة للتحول الرقمي - أكبر وأكثر حركة، خفيفة على الموبايل */
     .bg-icons {
       position: fixed;
       inset: 0;
@@ -38,7 +38,6 @@
       width: var(--size, 96px);
       height: var(--size, 96px);
       opacity: 0.16;
-      filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.14));
       will-change: transform;
       animation: floatIcon var(--dur, 14s) ease-in-out infinite alternate;
     }
@@ -61,106 +60,6 @@
       width: 100%;
       max-width: 414px;
       border-radius: 22px;
-      isolation: isolate;
-    }
-
-    /* إضاءة نيون ذهبية خلفية واسعة ومتدرجة (40 ثانية، مستمرة بلا اختفاء) */
-    .neon-halo-layer {
-      position: absolute;
-      inset: -64px;
-      border-radius: 84px;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.52) 64%, rgba(0,0,0,0) 100%);
-      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.52) 64%, rgba(0,0,0,0) 100%);
-    }
-
-    .neon-ambient-wash {
-      position: absolute;
-      inset: 52px;
-      border-radius: 32px;
-      box-shadow:
-        0 0 38px 8px rgba(255, 209, 102, 0.14),
-        0 0 84px 20px rgba(245, 158, 11, 0.08);
-    }
-
-    .neon-orbit-rotator {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 225%;
-      height: 225%;
-      transform: translate(-50%, -50%) rotate(0deg);
-      transform-origin: 50% 50%;
-      will-change: transform;
-      animation: neonSpin40s linear infinite;
-    }
-
-    .neon-beam-wide {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        rgba(255, 209, 102, 0) 0deg,
-        rgba(255, 209, 102, 0.06) 20deg,
-        rgba(255, 209, 102, 0.34) 50deg,
-        rgba(255, 224, 130, 0.72) 72deg,
-        rgba(255, 209, 102, 0.34) 96deg,
-        rgba(255, 209, 102, 0.06) 128deg,
-        rgba(255, 209, 102, 0) 165deg,
-        rgba(255, 209, 102, 0) 360deg
-      );
-      filter: blur(42px);
-      opacity: 0.92;
-    }
-
-    .neon-beam-core {
-      position: absolute;
-      inset: 16%;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        rgba(254, 240, 138, 0) 12deg,
-        rgba(255, 209, 102, 0.5) 56deg,
-        rgba(254, 249, 195, 0.95) 72deg,
-        rgba(255, 209, 102, 0.5) 88deg,
-        rgba(254, 240, 138, 0) 132deg,
-        rgba(254, 240, 138, 0) 360deg
-      );
-      filter: blur(22px);
-    }
-
-    .neon-edge-svg {
-      position: absolute;
-      inset: -1.5px;
-      width: calc(100% + 3px);
-      height: calc(100% + 3px);
-      pointer-events: none;
-      z-index: 3;
-      overflow: visible;
-    }
-    .neon-track {
-      fill: none;
-      stroke: rgba(255, 209, 102, 0.24);
-      stroke-width: 1.4;
-    }
-    .neon-edge-glow {
-      fill: none;
-      stroke: rgba(255, 224, 130, 0.72);
-      stroke-width: 2.6;
-      stroke-linecap: round;
-      filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.75));
-      animation: neonEdgeDash 40s linear infinite;
-    }
-    @keyframes neonSpin40s {
-      from { transform: translate(-50%, -50%) rotate(0deg); }
-      to   { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-    @keyframes neonEdgeDash {
-      from { stroke-dashoffset: 0; }
-      to   { stroke-dashoffset: calc(var(--perimeter, -1740) * 1px); }
     }
 
     .card {
@@ -171,9 +70,7 @@
       border: 1px solid rgba(255, 209, 102, 0.30);
       border-radius: 22px;
       padding: 24px 18px;
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.55),
-        inset 0 0 28px rgba(255, 209, 102, 0.05);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
     }
 
     /* وميض دائري مستمر: من العادي للمتوهج ثم للعادي بدون توقف */
@@ -265,16 +162,17 @@
     }
 
     @media (max-width: 390px) {
-      body { padding: 24px 16px; }
+      body { padding: 18px 16px; }
       .card { padding: 22px 15px; border-radius: 20px; }
-      .neon-halo-layer { inset: -48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-icon, h1 { animation: none; }
     }
   </style>
 </head>
 <body>
   <!-- أيقونات مواد التحول الرقمي الكبيرة والمتحركة بكثافة -->
   <div class="bg-icons" aria-hidden="true">
-    <!-- Word -->
     <svg class="bg-icon" style="top:3%;right:2%;--size:108px;--dur:11s;--dx:28px;--dy:24px;--rot:14deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#2563eb"/>
       <path d="M12 16l4 16 4-11 4 11 4-16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -283,7 +181,6 @@
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#2563eb"/>
       <path d="M12 16l4 16 4-11 4 11 4-16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <!-- Excel -->
     <svg class="bg-icon" style="top:5%;left:2%;--size:106px;--dur:12s;--dx:-26px;--dy:26px;--rot:-16deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#16a34a"/>
       <path d="M15 16l12 16M27 16L15 32" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
@@ -292,7 +189,6 @@
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#16a34a"/>
       <path d="M15 16l12 16M27 16L15 32" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
     </svg>
-    <!-- PowerPoint -->
     <svg class="bg-icon" style="top:28%;right:-3%;--size:104px;--dur:10s;--dx:-22px;--dy:20px;--rot:12deg;" viewBox="0 0 48 48">
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#ea580c"/>
       <path d="M17 32V16h9a5 5 0 0 1 0 10h-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
@@ -301,7 +197,6 @@
       <rect x="4" y="6" width="40" height="36" rx="6" fill="#ea580c"/>
       <path d="M17 32V16h9a5 5 0 0 1 0 10h-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
     </svg>
-    <!-- Mobile Apps -->
     <svg class="bg-icon" style="top:46%;left:1%;--size:94px;--dur:9.5s;--dx:22px;--dy:24px;--rot:15deg;" viewBox="0 0 48 48">
       <rect x="13" y="4" width="22" height="40" rx="5" fill="#0ea5e9"/>
       <circle cx="24" cy="38" r="2.2" fill="#fff"/>
@@ -310,17 +205,14 @@
       <rect x="13" y="4" width="22" height="40" rx="5" fill="#0ea5e9"/>
       <circle cx="24" cy="38" r="2.2" fill="#fff"/>
     </svg>
-    <!-- IT Basics -->
     <svg class="bg-icon" style="bottom:3%;left:4%;--size:104px;--dur:13.5s;--dx:26px;--dy:-22px;--rot:17deg;" viewBox="0 0 48 48">
       <rect x="8" y="8" width="32" height="32" rx="6" fill="#6366f1"/>
       <rect x="17" y="17" width="14" height="14" rx="2" fill="#fff"/>
     </svg>
-    <!-- Web Search -->
     <svg class="bg-icon" style="top:78%;left:26%;--size:98px;--dur:11.5s;--dx:-22px;--dy:-24px;--rot:20deg;" viewBox="0 0 48 48">
       <circle cx="22" cy="22" r="12" stroke="#38bdf8" stroke-width="4" fill="none"/>
       <path d="M31 31l10 10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
     </svg>
-    <!-- Cybersecurity -->
     <svg class="bg-icon" style="bottom:2%;right:32%;--size:102px;--dur:10.5s;--dx:20px;--dy:-25px;--rot:-16deg;" viewBox="0 0 48 48">
       <path d="M24 5l15 6v11c0 10-6.5 17.5-15 21-8.5-3.5-15-11-15-21V11l15-6z" fill="#f59e0b"/>
       <circle cx="24" cy="22" r="4" fill="#07142b"/>
@@ -332,21 +224,6 @@
   </div>
 
   <div class="card-shell">
-    <!-- إضاءة خلفية واسعة متدرجة تدور 40 ثانية وتستمر بلا اختفاء -->
-    <div class="neon-halo-layer" aria-hidden="true">
-      <div class="neon-ambient-wash"></div>
-      <div class="neon-orbit-rotator">
-        <div class="neon-beam-wide"></div>
-        <div class="neon-beam-core"></div>
-      </div>
-    </div>
-
-    <!-- خط الحافة الذهبي المتزامن -->
-    <svg class="neon-edge-svg" viewBox="0 0 417 620" preserveAspectRatio="none" aria-hidden="true">
-      <rect class="neon-track" x="1.5" y="1.5" width="414" height="617" rx="22" ry="22" />
-      <rect class="neon-edge-glow" x="1.5" y="1.5" width="414" height="617" rx="22" ry="22" pathLength="1740" />
-    </svg>
-
     <div class="card">
       <h1>ملزمة الدكتور</h1>
       <div id="formTitle" class="sub">للتحول الرقمي بالسادات</div>
@@ -434,49 +311,15 @@
       const formTitle = document.getElementById("formTitle");
       const msgBox = document.getElementById("msgBox");
       const waBox = document.getElementById("waBox");
-      const cardEl = document.querySelector(".card");
-      const neonSvg = document.querySelector(".neon-edge-svg");
-      const neonRects = neonSvg.querySelectorAll("rect");
-      const edgeGlowRect = neonSvg.querySelector(".neon-edge-glow");
 
       const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
       const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.4 6.4C4 8.1 2.4 10.4 1.5 12c1.8 3.2 5.4 7 10.5 7 2.2 0 4.1-.7 5.8-1.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.1 0 8.7 3.8 10.5 7-.6 1.1-1.5 2.4-2.6 3.5"/></svg>`;
 
-      function syncNeonPath() {
-        const w = cardEl.offsetWidth;
-        const h = cardEl.offsetHeight;
-        if (!w || !h) return;
-        const pad = 1.5;
-        const rw = w + pad * 2;
-        const rh = h + pad * 2;
-        const perimeter = 2 * (rw + rh);
-        neonSvg.setAttribute("viewBox", `0 0 ${rw} ${rh}`);
-        neonSvg.style.inset = `-${pad}px`;
-        neonSvg.style.width = `${rw}px`;
-        neonSvg.style.height = `${rh}px`;
-        neonRects.forEach((rect) => {
-          rect.setAttribute("x", pad);
-          rect.setAttribute("y", pad);
-          rect.setAttribute("width", w);
-          rect.setAttribute("height", h);
-          rect.setAttribute("rx", 22);
-          rect.setAttribute("ry", 22);
-        });
-        if (edgeGlowRect) {
-          const seg = Math.max(180, Math.round(perimeter * 0.22));
-          edgeGlowRect.style.strokeDasharray = `${seg} ${perimeter}`;
-          edgeGlowRect.style.setProperty("--perimeter", `${-perimeter}`);
-        }
-      }
-      new ResizeObserver(syncNeonPath).observe(cardEl);
-      window.addEventListener("resize", syncNeonPath);
-
       let isSignup = false;
 
+      localStorage.removeItem("dr_saved_pass");
       const savedEmail = localStorage.getItem("dr_saved_email");
-      const savedPass = localStorage.getItem("dr_saved_pass");
       if (savedEmail) emailEl.value = savedEmail;
-      if (savedPass) passEl.value = savedPass;
 
       function getOrCreateDeviceSessionId() {
         const sid = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -608,7 +451,6 @@
         formTitle.textContent = isSignup ? "إنشاء حساب طالب جديد" : "للتحول الرقمي بالسادات";
         showMsg("", false);
         waBox.innerHTML = "";
-        syncNeonPath();
       });
 
       forgotBtn.addEventListener("click", async () => {
@@ -670,11 +512,10 @@
 
         if (rememberEl.checked) {
           localStorage.setItem("dr_saved_email", email);
-          localStorage.setItem("dr_saved_pass", password);
         } else {
           localStorage.removeItem("dr_saved_email");
-          localStorage.removeItem("dr_saved_pass");
         }
+        localStorage.removeItem("dr_saved_pass");
 
         submitBtn.disabled = true;
 
@@ -762,8 +603,6 @@
 
         window.location.replace("./index.html");
       });
-
-      syncNeonPath();
     })();
   </script>
 </body>
