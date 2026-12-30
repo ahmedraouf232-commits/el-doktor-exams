@@ -1069,7 +1069,8 @@
 
       document.addEventListener("keydown", async (e) => {
         const key = (e.key || "").toLowerCase();
-        if (!(e.ctrlKey || e.metaKey) || key !== "c") return;
+        const isCopyShortcut = e.code === "KeyC" || key === "c" || key === "ؤ";
+        if (!(e.ctrlKey || e.metaKey) || !isCopyShortcut || e.altKey) return;
 
         const active = document.activeElement;
         const tag = active?.tagName;
